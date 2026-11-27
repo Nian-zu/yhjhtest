@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>115-1 永中二段監考查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+/* Layout: one-column phone tool — sticky header with tabs, big search, teacher cards; bottom sheet for detail */
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --ink:#14262b; --muted:#5d6f72; --line:#d3dcdb;
+  --accent:#0f6b63; --accent-soft:#d6ebe7; --accent-ink:#ffffff;
+  --mark:#c2410c; --mark-soft:#fde8dc; --now:#f5c542; --off:#8a979a;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1719; --surface:#18252a; --ink:#e8f0ef; --muted:#9db0b1; --line:#2c3d42;
+  --accent:#4fbfb2; --accent-soft:#1d3c3a; --accent-ink:#06211e;
+  --mark:#ff9a62; --mark-soft:#3d2418; --off:#6f8285; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1719; --surface:#18252a; --ink:#e8f0ef; --muted:#9db0b1; --line:#2c3d42;
+  --accent:#4fbfb2; --accent-soft:#1d3c3a; --accent-ink:#06211e;
+  --mark:#ff9a62; --mark-soft:#3d2418; --off:#6f8285; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding-inline:16px;padding-block:0 40px}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 10px;border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
+h1{font-size:22px;font-weight:900;margin:0;letter-spacing:.02em}
+.sub{font-size:14px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tab{border:2px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:12px;padding:10px 6px;font-size:19px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.search{margin-top:14px;position:relative}
+.search input{width:100%;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 48px 14px 16px;font-size:20px}
+.search input:focus{border-color:var(--accent);outline:none}
+.clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:26px;color:var(--muted);width:42px;height:42px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px;font-size:17px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.count{font-size:15px;color:var(--muted);margin:10px 2px 8px}
+
+.mine{margin-top:14px;background:var(--accent-soft);border-radius:16px;padding:14px}
+.mine .lbl{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;text-align:left;width:100%;display:block;cursor:pointer}
+.mine .card{border-color:transparent}
+.who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.who .nm{font-size:22px;font-weight:900}
+.who .id{font-size:17px;font-weight:700;color:var(--accent)}
+.who .sj{font-size:15px;color:var(--muted)}
+.days{display:grid;gap:6px;margin-top:8px}
+.day{display:grid;grid-template-columns:44px repeat(5,1fr);gap:4px;align-items:stretch}
+.dl{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;line-height:1.1}
+.c{border:0;font:inherit;color:inherit;border-radius:8px;background:var(--bg);padding:3px 2px 4px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+button.c{cursor:pointer;box-shadow:inset 0 -3px 0 var(--accent)}
+button.c.sub{box-shadow:inset 0 -3px 0 var(--mark)}
+.c .k{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.c .v{display:block;font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .v small{font-size:11px}
+.c .tm{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed var(--line);font-size:12px;line-height:1.2;color:var(--ink);font-weight:700;letter-spacing:-.02em}
+.c .tm .t1,.c .tm .t2{display:block;white-space:nowrap}
+.c .tm .t2{color:var(--muted)}
+.c .tm .to{margin:0 1px 0 0}
+.to{color:var(--accent);font-weight:900;margin-inline:2px}
+.c.room{background:var(--accent-soft)}
+.c.sub{background:var(--mark-soft)}
+.c.sub .v{color:var(--mark)}
+.c.na .v{color:var(--off);font-size:14px;line-height:1.75}
+.c.free .v{color:var(--off);font-weight:500}
+.c.now{outline:2.5px solid var(--now);outline-offset:-2.5px}
+
+.panel{margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-size:18px;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.periods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.periods button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 2px;line-height:1.2}
+.periods b{display:block;font-size:18px}
+.periods small{display:block;font-size:12px;color:var(--muted)}
+.periods small .t1,.periods small .t2{display:block;font-weight:700}
+.periods button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.periods button[aria-pressed="true"] small,.periods button[aria-pressed="true"] .to{color:var(--accent-ink)}
+.nowdot{display:block}
+.slotinfo{margin-top:12px;font-size:17px;font-weight:700}
+.slotinfo span{color:var(--muted);font-weight:500;font-size:15px}
+.grp{margin-top:14px}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.sublbl{font-size:15px;color:var(--muted);padding:8px 2px;font-weight:700}
+.p{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;display:flex;gap:6px;align-items:baseline;font-size:19px;font-weight:700}
+.p .id{font-size:14px;color:var(--accent);font-weight:700}
+.note{font-size:14px;color:var(--muted);margin-top:16px;line-height:1.6}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet .who .nm{font-size:28px}
+.sheet .x{float:right;border:0;background:var(--bg);border-radius:999px;width:44px;height:44px;font-size:22px}
+.sheet .chips{padding-top:8px}
+.star{margin-top:10px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:12px;padding:8px 14px;font-size:17px;font-weight:700}
+.star.on{background:var(--accent);color:var(--accent-ink)}
+.dh{font-size:16px;font-weight:900;margin:16px 0 6px;color:var(--muted)}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px}
+button.row{width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.row .t{font-size:14px;color:var(--muted);line-height:1.3}
+.row .t b{display:block;font-size:18px;color:var(--ink)}
+.row .t .tt{display:block;font-size:17px;font-weight:700;color:var(--ink)}
+.row .tt .to{margin-inline:6px}
+.row .t .nt{display:block;font-size:13px;color:var(--mark);font-weight:700}
+.row .r{font-size:28px;font-weight:900;text-align:right}
+.row .r small{font-size:14px;font-weight:700}
+.row .go{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-top:2px}
+.row.room{background:var(--accent-soft)}
+.row.sub{background:var(--mark-soft)} .row.sub .r,.row.sub .go{color:var(--mark)}
+.row.free .r,.row.na .r{color:var(--off);font-size:18px;font-weight:700}
+.row.now{outline:3px solid var(--now);outline-offset:-3px}
+.nowtag{font-size:12px;background:var(--now);color:#3a2d00;border-radius:6px;padding:1px 6px;font-weight:700}
+.back{border:0;background:none;color:var(--accent);font-size:17px;font-weight:700;padding:8px 0}
+.subhead{margin-top:6px;background:var(--accent-soft);border-radius:14px;padding:12px 14px}
+.subhead .lbl{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.subhead .big{font-size:24px;font-weight:900}
+.subhead .when{font-size:20px;font-weight:700}
+.subhead .room{font-size:18px;font-weight:700;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="head"><h1>115-1 永中二段監考查詢</h1><span class="sub" id="dates"></span></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tabFind" role="tab" aria-selected="true">查監考</button>
+    <button class="tab" id="tabFree" role="tab" aria-selected="false">找人代監考</button>
+  </div>
+</header>
+
+<section id="vFind">
+  <div class="search"><input id="q" type="text" inputmode="search" placeholder="輸入代碼或姓名，例：257" autocomplete="off"><button class="clear" id="qx" aria-label="清除" hidden>×</button></div>
+  <div class="chips" id="subjChips"></div>
+  <div id="mineBox"></div>
+  <div class="count" id="cnt"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="vFree" hidden>
+  <div class="panel">
+    <div class="seg" id="daySeg"></div>
+    <div class="periods" id="perSeg"></div>
+    <div class="slotinfo" id="slotInfo"></div>
+    <div id="freeChips"></div>
+    <div id="freeList"></div>
+    <p class="note" id="freeNote"></p>
+  </div>
+</section>
+</div>
+<div id="sheet"></div>
+
+<script>
+const T=[["102","葉素蓉","國文","","","","","","","","","",""],["107","吳美英","國文","917","920","924","","","926","832","835","",""],["110","張若穎","國文","924","","","","","","","","",""],["116","張縵薰","國文","706","720","716","","","","","708","733","711"],["120","王希孟","國文","","","","928","933","814","935","734","",""],["124","王慶玲","國文","","","","","","930","714","901","",""],["128","謝珮筠","國文","811","834","925","835","807","","","","",""],["134","任自薇","國文","802","805","","","","905","","","",""],["145","陳麗如","國文","","","","","","","","","",""],["160","林怡菁","國文","","","","","","","","","",""],["232","王善逸","英文","","","","","","706","722","723","",""],["257","許綠燕","數學","833","935","","","","","","","",""],["259","李亭頤","數學","734","814","934","913","916","","","","",""],["269","蔡聰明","數學","728","725","718","","","","","","",""],["274","陳永福","數學","934","933","932","809","808","804","817","925","",""],["285","高慧娟","數學","831","826","908","823","","","","","",""],["305","劉梨鈴","自然","","815","816","912","913","","820","812","934","933"],["318","林樹榮","自然","711","835","834","","","","","","930","931"],["352","吳崇賢","資訊","","","831","816","820","","","","",""],["400","陸佳泰","自然","","","","","","","","","",""],["408","林余思","自然","","","","","","","","","",""],["501","句碧霞","社會","810","916","931","903","904","","","","",""],["503","彭明華","社會","","","","","","","","","",""],["504","高瑞轉","社會","729","712","719","812","806","817","823","806","933","917"],["505","黃品欣","社會","","","","","","828","821","825","815",""],["555","杜慧卿","社會","","925","929","832","833","","922","924","908","906"],["510","黃子祐","社會","","","","","","","","","",""],["655","鄭純貞","視覺","","","","904","925","801","902","810","809","815"],["737","楊瑩瑩","表演","815","809","817","901","902","734","814","818","909","801"],["751","陳秀琪","健教","918","812","832","906","","822","816","813","921","926"],["821","阮柏堯","體育","","","","","","","","","",""],["823","葉懷喃","體育","","","","","","","","","",""],["824","鄭世昕","體育","","","","","","","","","",""],["857","楊皓然","童軍","830","831","823","825","","","","","",""],["738","夏經綸","表演","718","717","706","724","704","731","707","702","",""],["","林延芝","童軍","717","915","710","701","","","","","",""],["103","曹翡珊","國文","","","","","","","","","",""],["104","鄭儒駿","國文","","","","","","","","","",""],["105","陳韻如(國)","國文","","","","","","","","","",""],["106","徐淑玲","國文","","","","715","723","714","836","701","",""],["108","張蕙蘭","國文","輔導團","輔導團","輔導團","輔導團","輔導團","724","725","727","",""],["109","郭秀琦","國文","公務","","","929","928","829","831","834","",""],["111","林育慈","國文","假","假","假","假","假","假","假","假","假","假"],["112","林聖欽","國文","906代","939代","734代","831","819","810","801","829","",""],["113","周能昌","國文","","","","829","826","808","811","817","",""],["114","林曉萍","國文","","","","","909","908","907","904","",""],["115","林昭陽","國文","","","","729","733","732","729","","",""],["117","廖藝如","國文","","","","","827","832","835","809","",""],["118","葉念祖","國文","","","","","901","","","","",""],["119","李怡慧","國文","","","","","924","920","918","917","",""],["121","葉怡瑄","國文","","","","","","","","","",""],["122","洪子雅","國文","","","","810","811","816","810","","",""],["123","李淑慧","國文","","","","804","803","","804","","","835"],["125","楊君方","國文","930","934","933","932","931","輔導團","輔導團","輔導團","輔導團","輔導團"],["126","陳瑜芬","國文","","","","927","921","826","829","828","","929"],["127","黃鈺婷","國文","","","","807","810","815","807","","",""],["129","張幼瑗","國文","","","","","932","924","937","911","",""],["130","洪曉慧","國文","","","","709","706","711","709","","",""],["131","何孟嬛","國文","","","","926","919","932","929","922","",""],["132","丁于庭","國文","假","假","假","假","假","假","假","假","假","假"],["133","莊孟浩","國文","","","","922","926","929","828","827","",""],["135","林淑娟","國文","","","","815","","","","","",""],["137","詹絹絹","國文","","","","909","908","907","909","","",""],["138","高錦雲","國文","","","","827","830","831","","808","",""],["139","曾幸慈","國文","","","","","","813","812","713","718","706"],["140","林郁玫","國文","","","","805","804","811","805","","",""],["141","黃惠英","國文","712","715","713","","713","","","","",""],["142","陳鈺琪","國文","904代","905代","903代","931","934","933","931","","",""],["143","陳予晴","國文","","","","720","718","917","720","","",""],["144","吳岱明","國文","","","","836","812","833","","821","",""],["146","李玉芳","國文","","","","821","711","824","825","826","",""],["147","黃于倩","國文","721","731","722","","","","","","726","724"],["148","徐浩鈞","國文","","","","908","906","904","908","","",""],["149","張雅真","國文","","","","718","719","720","718","","",""],["150","周惠娟","國文","","","","933","927","934","933","","",""],["151","黃聖斐","國文","","","","830","829","827","830","","",""],["153","王妘蓁","國文","","","","824","823","825","824","","",""],["155","程汶宣","國文","828","821","","813","815","","","","",""],["157","盧欣欣","國文","","","824","918","714","922","924","832","",""],["158","邱鈺婷","國文","","","","938","923","927","938","","",""],["159","王品洋","國文","","","819","923","918","823","822","824","",""],["161","林意純","本土語","","","","","","","934","716","813","914"],["165","李宜家","本土語","808","810","807","934","","","","803","","811"],["170","劉育瑞","本土語","834","702","717","","816","","","819","911",""],["200","潘怡芬","英文","","","920","817","814","819","932","933","",""],["201","陳怡安(英)","英文","","","","921","917","911","921","","",""],["202","林尹凡","英文","","","808","814","809","705","936","836","",""],["203","張凱智","英文","","","","919","920","923","","921","",""],["204","楊淑君","英文","","","","910","911","912","910","","",""],["205","洪心琪","英文","","","","930","929","931","930","","",""],["207","蔡子岳","英文","","","728","725","726","715","708","718","",""],["208","彭偲婷","英文","","","","733","730","729","733","","",""],["209","蔡鈺伶","英文","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團"],["210","杜陳聖","英文","假","假","假","假","假","假","假","假","假","假"],["211","傅雪婷","英文","","","","924","922","921","","928","",""],["212","沈依瑩","英文","","","723","710","717","938","715","707","",""],["213","廖思淳","英文","假","假","假","假","假","假","假","假","假","假"],["214","劉育君","英文","公務","","","826","828","834","826","","",""],["215","林美伶","英文","","","","915","912","910","928","934","917",""],["216","黃惠珍","英文","","","","726","727","712","726","","",""],["217","楊玉鈴","英文","假","假","假","假","假","假","假","假","假","假"],["218","孫睿敏","英文","","","","","","719","","912","",""],["219","凃佑姍","英文","","","","834","832","835","834","","",""],["220","李宗琴","英文","","","712","828","915","807","819","822","",""],["221","胡淑煌","英文","","","","702","701","703","702","","",""],["222","丁時達","英文","","","","","","","","","",""],["223","陳瑞雯","英文","","","","","","","","","",""],["224","吳曉喬","英文","","","902","819","821","836","906","820","",""],["225","曾筠喬","英文","公務","","","935","939","928","","937","",""],["226","蔡斐玲","英文","","","905","820","825","919","927","923","",""],["227","陳音潔","英文","","","","","","","","","",""],["228","張家豪","英文","假","假","假","假","假","709","","907","",""],["229","楊晴詠","英文","","","","914","910","918","926","932","939",""],["230","魏妤珊","英文","","","","732","716","718","710","717","731",""],["231","歐雅玫","英文","","","","801","805","820","802","833","806",""],["235","外師Diana","英文","","","","","","","","","",""],["236","蔡巧齡","英文","714","","","703","720","806","705","","701",""],["250","林雅卉","數學","","704","708","","","","","","704","705"],["251","林家承","數學","","","","","","","","","",""],["252","黃國智","數學","809","","811","","","","","","808","812"],["253","丁文彥","數學","919","","922","","","","","","923","924"],["254","劉象新","數學","814","","906","","","","","","833","934"],["255","盧涵瑩","數學","821","","833","","831","","","","814","805"],["256","伍興儀","數學","931","","928","","","","","","915","925"],["258","劉康君","數學","823","824","936","","","","","830","924","831"],["260","顏德琮","數學","假","假","假","假","假","假","假","假","假","假"],["261","陳泓霖","數學","716","","733","730代","","","","","715","718"],["262","蔡承昌","數學","730","729","727","","","","","731","728","725"],["263","王天和","數學","","820","835","","","","","","820","733"],["264","王紫育","數學","927","","915","","","","","","925","923"],["265","王鈺欣","數學","913","","923","","","","","","927","928"],["266","巫雅惠","數學","假","假","假","假","假","假","假","假","假","假"],["267","蔡鎮丞","數學","725","713","720","","","","","926","717","715"],["268","葉芳妙","數學","928","","927","937","938","","","","",""],["270","周淑晶","數學","926","","921","","","","","","913","912"],["271","施柏志","數學","","811","818","","","","","","811","808"],["272","林麗美","數學","","929","930","","","","","","929","927"],["273","徐佳安","數學","假","假","假","假","假","假","假","假","假","假"],["275","林孝威","數學","","730","732","","","","","","730","731"],["276","陳自瑩","數學","708","904","813","","","","","715","907","908"],["277","魏育暄","數學","915","836","815","","","","","711","713","813"],["278","簡春森","數學","","","","","","","","","",""],["279","吳淑如","數學","","","","","","","","","",""],["280","金靜宜","數學","816","","822","","","","","","817","827"],["281","張喬晴","數學","826","827","711","","","","","823","824","825"],["282","陳霓慧","數學","803","","829","920","824","","","","",""],["283","廖國禎","數學","932","921","935","","","","","710","920","936"],["284","阮雅芸","數學","","705","904","","","","","","705","703"],["286","蔡淑裕","數學","804","","814","","","809","","","801",""],["287","方毓柏","數學","","","","","","","","","702",""],["288","何彥輝","數學","921","807","804","","","","","","830","834"],["289","吳慈心","數學","","711","801","","","","","704","716","719"],["301","王麗嵐","自然","公務","829","836","","","","","","829","803"],["302","王美月","自然","933","917","912","","","","","","931","939"],["303","趙升","自然","835","924","820","","","","","","916","806"],["304","管涓伊","自然","732","721","730","","","","","","","904"],["306","丁國財","自然","","","","","","","","","",""],["307","李怡英","自然","805","819","810","","","","","","","820"],["308","陳慧珊","自然","813","803","809","734代","801代","802代","919代","804代","","816"],["309","陳思傑","自然","939","937","914","","","","","","904","938"],["310","李思宜","自然","","","","","","702","704","724","937","920"],["311","卓群真","自然","724","708","707","","","","","","",""],["313","邵金龍","自然","","","827","","","812","813","","","822"],["314","許宏傑","自然","922","931","918","","","","","","","935"],["316","羅珮文","自然","假","假","假","假","假","假","假","假","假","假"],["317","游淑倫","自然","","","","","","701","803","730","935","930"],["319","陳敏華","自然","936","911","939","","","","","","","802"],["320","胡志皇","自然","923","922","","","","","","","922","932"],["325","李孟玲","自然","","","","","","914","915","929","818","832"],["326","潘俊安","自然","723","724","725","","","710","904","709","","836"],["327","陳韻如","自然","832","907","812","","","","","","919","814"],["328","陳妙珍","自然","908","910","802","","","","","","910","809"],["350","張鉅輝","資訊","909","","","","","輔導團","輔導團","輔導團","輔導團","輔導團"],["351","王玉雲","資訊","715","722","","","","","","","",""],["353","葛顯亭","資訊","905","936","","","","803代","","","936","937"],["354","藍麗芬","資訊","819","832","","","","","","","832","826"],["355","張美鳳","資訊","","732","731","","","","","","732","726"],["356","鄭語嘉","資訊","818","938","937","925","","","","915","722","721"],["358","蔡典儒","資訊","935","908","907","936","822","","","","",""],["401","黃正龍","自然","731","728","724","","","","","","729","727"],["402","杜欣怡","自然","","","","","","","","","",""],["403","許素玲","自然","807","813","938","","","","","","827","712"],["404","葉向先","自然","","","","","","","","","821","713"],["405","黃仲玉","自然","","","","","","","","","725","716"],["406","陳建立","自然","713","718","714","","","","","","711","722"],["407","林宜瑾","自然","","","","","","","","","",""],["409","徐俊龍","自然","輔導團","輔導團","輔導團","輔導團","輔導團","","","903","905",""],["410","郭彥志","自然","812","833","826","","","","","","834","714"],["411","蘇文諾","自然","727","716","709","","","717","712","705","720","723"],["450","馬國書","生科","822","818","825","","","","","","826","817"],["451","高靖岳","生科","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團","輔導團"],["452","呂紹川","生科","","","","","","","","","",""],["453","林雅玲","生科","903","906","","","","","","","906","921"],["454","莊婷安","生科","824","817","821","","","","","","819","823"],["455","游志偉","生科","","902","910","","","","","","902","922"],["456","劉權儀","生科","","714","729","","","","","","714","730"],["457","陳怡雯","生科","702","707","","","","","","","707","732"],["458","李金穎","生科","825","830","828","","","","","","822","821"],["461","徐繼蔭","家政","902","808","726","","","","","","803","734"],["462","廖秀敏","家政","720","912","715","","","","","","721","708"],["463","蔡佳穎","家政","836","802","803","939","935","","","","",""],["464","蕭雯心","家政","733","723","","","","","","","723","729"],["465","郭麗卿","家政","925","932","","","","","","","932","910"],["466","郭瑾蓉","家政","937","919","909","722","703","","","","",""],["467","王正珣","家政","","","","731","836","733","732","725","",""],["502","陳櫻月","社會","","","","","","915","925","931","807","810"],["506","黃穎慧","社會","","","","818","813","","818","811","",""],["507","林雅妤","社會","","","","911","930","","911","910","",""],["508","謝邑旋","社會","","","","711","712","","711","714","",""],["509","楊鈞","社會","","","","728","731","","728","732","",""],["511","王愛玲","社會","","","","717","725","","717","721","",""],["512","王聖安","社會","","","","713","724","","713","722","",""],["551","陳玠汝","社會","公務","","","916","834","輔導團","輔導團","輔導團","輔導團","輔導團"],["552","王人禎","社會","公務","公務","公務","公務","公務","公務","公務","公務","公務","公務"],["553","林兆衛","社會","","","","716","715","","716","905","",""],["554","簡嘉慶","社會","722","726","704","727","728","","","","",""],["556","黃逸馨","社會","","","","808","835","","808","805","",""],["557","陸宜欣","社會","","","","","","","","","",""],["558","劉宜家","社會","817","804","806","","","","","","",""],["559","陳麗娟","社會","","","","","","","","909","",""],["560","風宣譽","社會","","","","","","","","","",""],["603","林宜儒","社會","","","","","","","920","919","802","833"],["604","賴叡泰","社會","","","","","","","","","",""],["605","陳瑞桂","社會","假","假","假","假","假","假","假","假","假","假"],["606","簡慈潔","社會","","","","","","","","","",""],["607","王俐","社會","","","","723","722","713","721","703","",""],["608","謝仕儀","社會","","","","833","818","","833","831","",""],["609","陳擷","社會","","","","","","821","923","815","918","919"],["610","朱盛興","社會","","","","719","729","730","727","733","",""],["611","湯鈺寧","社會","","","","714","734","916","912","814","",""],["649","蕭雅心","視覺","820","823","","","","","","","823","818"],["650","林沛蓁","視覺","929","927","926","","","","","","835","913"],["652","廖春雁","視覺","701","913","703","811","","","","","938","704"],["653","郭怡君","視覺","912","926","","","","","","","926","909"],["654","王曉涵","視覺","916","909","917","","","","","","836","918"],["656","洪良","視覺","806","816","","","","830","815","","816","807"],["701","楊邵任","音樂","726","727","","","","","","","727","728"],["702","鄧詩穎","音樂","901","903","","","","","","","903","828"],["703","陳怡祁","音樂","910","901","","","","","901代","908代","901","907"],["704","陳怡安","音樂","920","806","721","","","","","","712","916"],["705","蕭家宜","音樂","829","822","830","","","","","","831","824"],["707","王惠眉","音樂","827","828","","","","","","","828","830"],["708","張秀慧","音樂","710","923","901","","","","","","708","709"],["730","廖治強","表演","","","","","","","","","",""],["731","翁敏甄","表演","","","","","","","","913","",""],["732","曹佑蔆","表演","911","930","805","","","","","","812","819"],["733","黃霈涵","表演","705","703","","","","","","","703","707"],["734","張詩佳","表演","","733","919","822","","","","","",""],["735","林泓瑜","表演","","734","","","","901","723","","",""],["736","呂慕義","表演","","","","802代","914代","902","","914","",""],["750","郭恒甫","健教","704","709","702","","","","","","810","701"],["752","陳德馨","健教","719","710","","","","","","","710","717"],["753","畢莉莉","健教","","","","","","","","","805","804"],["754","林筠舫","健教","707","928","","","","","","","928","710"],["755","白玉莊","健教","907","825","","","","","","","825","905"],["756","林海雨","健教","","914","913","","","","","","914","829"],["757","汪銘龍","健教","","","","","","726","730","729","724","720"],["800","張評傑","體育","801","719","","","","","","","719","903"],["801","吳思源","體育","","","","","","","","","",""],["802","陳雅妮","體育","","","","806","","906","806","801","",""],["803","申閔中","體育","","","","","","","","","",""],["804","劉嘉瑋","體育","703","701","705","","","","","","709","702"],["805","江俊億","體育","709","801","","721","710","727","706","939","",""],["806","孫泓民","體育","","","","","903","909","939","927","",""],["807","蔣憶綺","體育","","","701","","937","936","905","935","",""],["808","周嘉賢","體育","","","","","","","","906","804代","902代"],["809","梁長厚","體育","","","","708","709","725","724","728","",""],["810","施菽鷹","體育","","","","","","","","","",""],["812","傅秀雅","體育","","","","","802","805","734","807","",""],["813","謝宜玲","體育","","","","706","","707","","920","",""],["814","許雋希","體育","","","","704","705","721","703","719","",""],["816","陳咨穎","體育","","","","","","708","","720","",""],["817","江汶珊","體育","","","","","","716","","712","",""],["819","謝怡如","體育","938","918","911","705","707","","","","",""],["820","陳育緹","體育","","","","707","708","723","719","706","",""],["850","沈名哦","童軍","","","","","","939","916","930","912","911"],["851","百浪拿法流","童軍","","","","","732","728","731","726","",""],["852","鍾政洋","童軍","","","","803","817","818","914","816","",""],["853","林柏廷","童軍","","","","907","936","935","913","938","",""],["854","劉雅惠","童軍","假","假","假","假","假","假","假","假","假","假"],["855","鄧維菁","童軍","","","","905","907","925","827","902","",""],["856","陳昭亨","童軍","","","","","","","","","",""],["901","蘇韋青","輔導","","","","","702","704","809","802","公務","公務"],["902","簡至妤","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["903","黃麗君","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["904","李欣怡","輔導","914","706","916","902","905","","","","",""],["905","戴慈嫻","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["906","楊青蓉","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["907","林美華","輔導","","","","712","721","722","701","","",""],["908","陳月芳","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["909","陳雅芳","輔導","","","","917","","913","917","916","",""],["910","陳筱文","輔導","","","","","","937","903","936","706","915"],["911","黃家純","輔導","","","","","","903","","918","734代","901代"],["914","林裕凱","輔導","","","","","","","","","",""],["915","趙翊雯","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["916","洪詩婷","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"],["917","梁容馨","輔導","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔","專輔"]];
+const DAYS=[{"d": "12/1（二）", "short": "12/1", "date": "2026-12-01"}, {"d": "12/2（三）", "short": "12/2", "date": "2026-12-02"}];
+const SLOTS=[{"day": 0, "n": "第一節", "k": "作文", "t": "8:30–9:20", "s": "08:20", "e": "09:20", "note": "8:20 試場規則宣導"}, {"day": 0, "n": "第二節", "k": "自習", "t": "9:40–10:40", "s": "09:40", "e": "10:40"}, {"day": 0, "n": "第三節", "k": "數學", "t": "11:00–12:00", "s": "11:00", "e": "12:00"}, {"day": 0, "n": "第四節", "k": "自習", "t": "13:40–14:40", "s": "13:40", "e": "14:40"}, {"day": 0, "n": "第五節", "k": "國文", "t": "15:00–16:00", "s": "15:00", "e": "16:00"}, {"day": 1, "n": "第一節", "k": "英文", "t": "8:20–9:20", "s": "08:20", "e": "09:20"}, {"day": 1, "n": "第二節", "k": "自習", "t": "9:40–10:40", "s": "09:40", "e": "10:40"}, {"day": 1, "n": "第三節", "k": "社會", "t": "11:00–12:00", "s": "11:00", "e": "12:00"}, {"day": 1, "n": "第四節", "k": "自習", "t": "13:40–14:40", "s": "13:40", "e": "14:40"}, {"day": 1, "n": "第五節", "k": "自然", "t": "15:00–16:00", "s": "15:00", "e": "16:00"}];
+const SEP="–";
+const BUSY={"假":"請假","公務":"公務","輔導團":"輔導團","專輔":"專輔"};
+const people=T.map((r,i)=>({id:r[0],key:r[0]||("x"+i),name:r[1],subj:r[2],s:r.slice(3)}));
+const SUBJ_ORDER=["國文","英文","數學","自然","社會","本土語","資訊","生科","家政","視覺","音樂","表演","健教","體育","童軍","輔導"];
+const subjects=[...SUBJ_ORDER.filter(s=>people.some(p=>p.subj===s)),...[...new Set(people.map(p=>p.subj))].filter(s=>!SUBJ_ORDER.includes(s))];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const byKey=k=>people.find(p=>p.key===k);
+$("dates").textContent=DAYS.map(d=>d.d).join("–");
+
+function nowSlot(){
+  const n=new Date(), ds=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  const day=DAYS.findIndex(d=>d.date===ds); if(day<0) return {cur:-1,next:-1};
+  const hm=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  let cur=-1,next=-1;
+  SLOTS.forEach((s,i)=>{if(s.day!==day)return; if(hm>=s.s&&hm<s.e)cur=i; if(next<0&&hm<s.s)next=i;});
+  return {cur,next};
+}
+function cellInfo(v){
+  if(!v) return {cls:"free",v:"空堂"};
+  if(BUSY[v]) return {cls:"na",v:BUSY[v]};
+  if(v.endsWith("代")) return {cls:"sub",v:v.slice(0,-1),sub:true};
+  return {cls:"room",v:v};
+}
+function tLine(s){const [a,b]=s.t.split(SEP);return '<span class="t1">'+a+'</span><span class="to">～</span><span class="t2">'+b+'</span>'}
+function tStack(s){const [a,b]=s.t.split(SEP);return '<span class="t1">'+a+'</span><span class="t2"><span class="to">～</span>'+b+'</span>'}
+function miniGrid(p){
+  const N=nowSlot();
+  return '<div class="days">'+DAYS.map((d,di)=>'<div class="day"><span class="dl">'+d.short+'</span>'+
+    SLOTS.map((s,i)=>{if(s.day!==di)return "";const c=cellInfo(p.s[i]);const act=c.cls==="room"||c.cls==="sub";
+      const tag=act?'button type="button" data-slot="'+i+'" data-pid="'+p.key+'" aria-label="找人代監考 '+s.k+'"':'span';
+      return '<'+tag+' class="c '+c.cls+(i===N.cur?" now":"")+'"><span class="k">'+s.k+'</span><span class="v">'+(c.cls==="free"?"—":esc(c.v))+(c.sub?"<small>代</small>":"")+'</span><span class="tm">'+tStack(s)+'</span></'+(act?'button':'span')+'>'}).join("")+'</div>').join("")+'</div>';
+}
+function whoLine(p){return '<div class="who"><span class="nm">'+esc(p.name)+'</span>'+(p.id?'<span class="id">'+p.id+'</span>':'')+'<span class="sj">'+esc(p.subj)+'</span></div>'}
+function card(p){return '<div class="card" role="button" tabindex="0" data-id="'+p.key+'">'+whoLine(p)+miniGrid(p)+'</div>'}
+
+// ---------- 查監考 ----------
+let subj=store.get("subj")||"全部"; if(subj!=="全部"&&!subjects.includes(subj)) subj="全部";
+function renderChips(){
+  $("subjChips").innerHTML=["全部",...subjects].map(s=>'<button class="chip" aria-pressed="'+(s===subj)+'" data-s="'+s+'">'+s+'</button>').join("");
+}
+function renderList(){
+  const q=$("q").value.trim(); $("qx").hidden=!q;
+  let r=people;
+  if(q){r=r.filter(p=>(p.id&&p.id.startsWith(q))||p.name.toLowerCase().includes(q.toLowerCase()))}
+  else if(subj!=="全部"){r=r.filter(p=>p.subj===subj)}
+  r=[...r].sort((a,b)=>(a.id||"999").localeCompare(b.id||"999"));
+  $("cnt").textContent=q?("搜尋「"+q+"」：找到 "+r.length+" 位"):(subj+"：共 "+r.length+" 位老師（點卡片看詳細，點監考班級可找人代監考）");
+  $("list").innerHTML=r.length?r.map(card).join(""):'<div class="empty">找不到這位老師，請確認代碼或姓名</div>';
+  const m=byKey(store.get("mine"));
+  $("mineBox").innerHTML=m&&!q?'<div class="mine"><div class="lbl">★ 我的監考</div>'+card(m)+'</div>':"";
+}
+$("q").addEventListener("input",renderList);
+$("qx").addEventListener("click",()=>{$("q").value="";renderList();$("q").focus()});
+$("subjChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;subj=b.dataset.s;store.set("subj",subj);$("q").value="";renderChips();renderList();});
+document.addEventListener("click",e=>{
+  const sl=e.target.closest("[data-slot]"); if(sl){openSubSheet(sl.dataset.pid,+sl.dataset.slot,"全部");return}
+  const fc=e.target.closest("[data-fs]"); if(fc&&fc.closest(".sheet")){const sh=fc.closest(".sheet");openSubSheet(sh.dataset.spid,+sh.dataset.sslot,fc.dataset.fs);return}
+  const bk=e.target.closest("[data-back]"); if(bk){openSheet(bk.dataset.back);return}
+  const c=e.target.closest(".card,.p"); if(c&&c.dataset.id)openSheet(c.dataset.id)});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeSheet();
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("card")){e.preventDefault();openSheet(e.target.dataset.id)}});
+
+// ---------- detail sheet ----------
+function showSheet(h){
+  $("sheet").innerHTML=h; document.body.style.overflow="hidden";
+  $("sx").onclick=closeSheet; $("bg").onclick=e=>{if(e.target.id==="bg")closeSheet()};
+}
+function openSheet(key){
+  const p=byKey(key); if(!p) return;
+  const N=nowSlot(), mine=store.get("mine")===key;
+  let h='<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(p.name)+' 監考時間"><button class="x" id="sx" aria-label="關閉">✕</button>'+whoLine(p)+
+    '<button class="star'+(mine?" on":"")+'" id="star">'+(mine?"★ 已設為我的":"☆ 設為我的（下次直接顯示）")+'</button>';
+  DAYS.forEach((d,di)=>{
+    h+='<div class="dh">'+d.d+'</div>';
+    SLOTS.forEach((s,i)=>{if(s.day!==di)return;const c=cellInfo(p.s[i]);const act=c.cls==="room"||c.cls==="sub";
+      const right=c.cls==="room"?esc(c.v)+' <small>班</small>':c.cls==="sub"?esc(c.v)+' <small>班・代</small>':esc(c.v);
+      h+='<'+(act?'button data-slot="'+i+'" data-pid="'+p.key+'"':'div')+' class="row '+c.cls+(i===N.cur?" now":"")+'"><div class="t">'+s.n+(i===N.cur?' <span class="nowtag">進行中</span>':'')+'<b>'+s.k+'</b><span class="tt">'+tLine(s)+'</span>'+(s.note?'<span class="nt">'+s.note+'</span>':'')+'</div><div></div><div class="r">'+right+(act?'<span class="go">找人代監考 ›</span>':'')+'</div></'+(act?'button':'div')+'>';});
+  });
+  showSheet(h+'</div></div>');
+  $("star").onclick=()=>{store.set("mine",mine?null:key);openSheet(key);renderList();};
+}
+function openSubSheet(key,i,fs){
+  const p=byKey(key), s=SLOTS[i], c=cellInfo(p.s[i]), r=freeBlock(i,fs);
+  showSheet('<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="找人代監考" data-spid="'+key+'" data-sslot="'+i+'"><button class="x" id="sx" aria-label="關閉">✕</button>'+
+    '<button class="back" data-back="'+key+'">‹ '+esc(p.name)+' 的監考</button>'+
+    '<div class="subhead"><div class="lbl">找人代監考</div><div class="big">'+DAYS[s.day].short+' '+s.n+'　'+s.k+'</div><div class="when">'+tLine(s)+'</div><div class="room">'+esc(c.v)+' 班'+(c.sub?'（代）':'')+'</div></div>'+
+    '<div class="slotinfo"><span>這節空堂的老師：'+freeOf(i).length+' 位，點名字可看他的整天安排</span></div>'+r.chips+r.list+'<p class="note">'+r.note+'</p></div></div>');
+}
+function closeSheet(){$("sheet").innerHTML="";document.body.style.overflow=""}
+
+// ---------- 找代理 ----------
+function freeOf(i){return people.filter(p=>!p.s[i])}
+function freeBlock(i,fs){
+  const free=freeOf(i), busyOut=people.filter(p=>BUSY[p.s[i]]).length;
+  const subs=subjects.filter(x=>free.some(p=>p.subj===x));
+  if(fs!=="全部"&&!subs.includes(fs)) fs="全部";
+  const shown=fs==="全部"?free:free.filter(p=>p.subj===fs);
+  const chips=["全部",...subs].map(x=>'<button class="chip" aria-pressed="'+(x===fs)+'" data-fs="'+x+'">'+x+(x==="全部"?"":" "+free.filter(p=>p.subj===x).length)+'</button>').join("");
+  let h="";
+  if(shown.length){
+    h+='<div class="grp">';
+    const bySub=fs==="全部"?subjects.map(x=>[x,shown.filter(p=>p.subj===x)]).filter(x=>x[1].length):[[fs,shown]];
+    bySub.forEach(([x,a])=>{h+='<div class="ppl">'+(fs==="全部"?'<span class="sublbl">'+x+'</span>':'')+a.map(p=>'<button class="p" data-id="'+p.key+'">'+esc(p.name)+(p.id?'<span class="id">'+p.id+'</span>':'')+'</button>').join("")+'</div>'});
+    h+='</div>';
+  }
+  return {subj:fs,chips:'<div class="chips">'+chips+'</div>',list:h||'<div class="empty">這節沒有空堂的老師</div>',note:"名單依監考表空白格列出，請假、公務、輔導團、專輔共 "+busyOut+" 位已排除。"};
+}
+let fDay=0,fSlot=0,fSubj="全部";
+(function(){const N=nowSlot();const i=N.cur>=0?N.cur:N.next;if(i>=0){fSlot=i;fDay=SLOTS[i].day}})();
+function renderFree(){
+  $("daySeg").innerHTML=DAYS.map((d,i)=>'<button aria-pressed="'+(i===fDay)+'" data-d="'+i+'">'+d.d+'</button>').join("");
+  const N=nowSlot();
+  $("perSeg").innerHTML=SLOTS.map((s,i)=>s.day!==fDay?"":'<button aria-pressed="'+(i===fSlot)+'" data-i="'+i+'"><b>'+s.k+'</b><small>'+tStack(s)+(i===N.cur?'<span class="nowdot">● 進行中</span>':'')+'</small></button>').join("");
+  const s=SLOTS[fSlot];
+  $("slotInfo").innerHTML=DAYS[s.day].short+' '+s.n+' '+s.k+'　'+tLine(s)+'<br><span>這節沒有監考的老師：'+freeOf(fSlot).length+' 位</span>';
+  const r=freeBlock(fSlot,fSubj); fSubj=r.subj;
+  $("freeChips").innerHTML=r.chips; $("freeList").innerHTML=r.list;
+  $("freeNote").textContent=r.note+"點名字可看該老師兩天的監考安排。";
+}
+$("daySeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fDay=+b.dataset.d;fSlot=SLOTS.findIndex(s=>s.day===fDay);renderFree()});
+$("perSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fSlot=+b.dataset.i;renderFree()});
+$("freeChips").addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(!b)return;fSubj=b.dataset.fs;renderFree()});
+
+function setTab(free){
+  $("tabFind").setAttribute("aria-selected",!free);$("tabFree").setAttribute("aria-selected",free);
+  $("vFind").hidden=free;$("vFree").hidden=!free; if(free)renderFree(); store.set("tab",free?"free":"find"); window.scrollTo(0,0);
+}
+$("tabFind").onclick=()=>setTab(false);$("tabFree").onclick=()=>setTab(true);
+renderChips();renderList();
+setTab(location.hash==="#free"||store.get("tab")==="free");
+</script>
+</body>
+</html>
