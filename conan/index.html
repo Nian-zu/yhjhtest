@@ -249,6 +249,8 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .cs{display:inline-flex;gap:3px;flex-wrap:nowrap}
 .cs i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;font-size:12px;font-weight:700;border:1.5px solid var(--line);color:var(--soft)}
 .cs i.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.cs i.hid{border-style:dashed}
+.cs i.hid.on{background:#1b1a17;border-color:#1b1a17;border-style:solid}
 .lb th,.lb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
 .lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lb tr.me td{background:color-mix(in srgb,#ffd84d 30%,var(--paper))}
@@ -425,7 +427,32 @@ const CASES = [
     {t:'c',q:'寫這封信的人是誰？（線索：「在光之愚」）',o:['司馬光','薛虢州','薛的兒子','送信僕人'],a:0,e:'「在光之愚」：光＝司馬光自稱，「愚」是謙詞。'},
     {t:'c',q:'帶禮物來的人和收信人是什麼關係？',o:['收信人的兒子','收信人的父親','司馬光的兒子','司馬光的老師'],a:0,e:'「令郎訪逮」：令郎＝對方（收信人）的兒子。'},
     {t:'c',q:'司馬光為什麼「尤增悚懼」（更加惶恐）？',o:['禮物被弄壞了','很久沒空道謝','不喜歡這份禮物','對方兒子沒做官'],a:1,e:'「俗故忽忽，久不遑修謝」：被瑣事忙得很久沒空寫信道謝，所以更加惶恐。這是一封收禮後的道謝信。'}],
-   end:'灰原闔上古書：「一千年前的人也會為了晚回信而道歉。看來禮貌這件事，從古到今都沒變呢。」'}}
+   end:'灰原闔上古書：「一千年前的人也會為了晚回信而道歉。看來禮貌這件事，從古到今都沒變呢。」'}},
+
+ {id:8,bonus:true,ic:'key',title:'黑衣組織的密信',sub:'隱藏案件：會考綜合挑戰',face:'赤',who:'赤井秀一',
+  scenes:[['灰','灰原哀','（臉色發白）……這封信，是「他們」寄來的。'],['柯','柯南','黑衣組織的密信？信裡混著大量應用文用語，像是一種暗號。'],['赤','赤井秀一','這是最後的考驗。每一題都是會考等級，冷靜判斷，別被陷阱騙了。']],
+  clues:[['people','稱謂陷阱','家／舍、令／賢、先（已故）；「伉儷」只能稱別人，自己是「愚夫婦」。'],['plaque','題辭陷阱','杏林（醫）／杏壇（教）、福壽全歸（喪）／福壽雙全（壽）、瑤池春永（女壽）／駕返瑤池（女喪）'],['envelope','格式陷阱','中欄是郵差口吻；「敬啟」不能當啟封詞；明信片用「收」「寄」；稱謂頂格、問候語後半換行頂格。'],['invite','柬帖陷阱','假＝借、謹詹＝選定日期、秩＝十年、湯餅＝滿月、桃樽＝壽宴；亥時＝晚上 9～11 點。']],
+  qs:[
+   {t:'c',ic:'people',k:'稱謂（會考題型）',w:['赤','赤井秀一','第一道暗號，藏在四段對話裡。'],ev:'對話中的稱謂',q:'下列對話中，何者用詞最恰當？',o:['甲：「賢昆仲一起來？」乙：「是啊，家兄和我剛下課。」','甲：「令堂近來可好？」乙：「多謝關心，令堂身體硬朗。」','甲：「這是我的拙作。」乙：「您的拙作真是精彩極了。」','甲：「先父明天會來參加。」乙：「請代我問候令尊大人。」'],a:0,e:'(B)乙稱自己的母親應說「家母」(C)稱對方作品要說「大作」(D)「先父」指已過世的父親，不會「明天來參加」。'},
+   {t:'c',ic:'pen',k:'謙敬詞（會考題型）',w:['柯','柯南','這幾句話，只有一句用對了敬詞。'],ev:'謙詞與敬詞',q:'下列「　」中的詞語，何者使用恰當？',o:['感謝您撥冗「蒞臨」寒舍','我明天一定準時「光臨」','這篇「大作」是我寫的','您的「淺見」令我佩服'],a:0,e:'「蒞臨」用於請對方來。自己到場不說「光臨」；自己的作品說「拙作」；對方的意見說「高見」。'},
+   {t:'c',ic:'envelope',k:'信封（會考題型）',w:['灰','灰原哀','信封上……有一個地方寫錯了。'],ev:'信封的破綻',doc:'直式信封\n右欄：臺北市中山區○○路一號\n中欄：赤井秀一　先生　敬啟\n左欄：米花町○號　工藤謹緘\n郵票：左上角',q:'這個直式信封，哪一處應該修改？',o:['右欄的收信人地址','中欄的「敬啟」','左欄的「謹緘」','郵票貼的位置'],a:1,e:'「敬啟」不能當啟封詞，應改為「臺啟」「大啟」等（106 會考）。直式信封郵票貼左上角是正確的。'},
+   {t:'c',ic:'plaque',k:'題辭（會考題型）',w:['赤','赤井秀一','組織的據點附近，掛著三塊匾額。'],ev:'三塊匾額',doc:'王醫師的診所開業，親友送了一塊匾額；李老師退休時，學生送了一面錦旗；陳伯伯八十大壽，親友送了壽幛。',q:'依序最適合的題辭是？',o:['杏林春暖／春風化雨／南極星輝','杏壇之光／妙手回春／瑤池春永','杏林春暖／作育英才／福壽全歸','懸壺濟世／桃李興悲／樹茂椿庭'],a:0,e:'醫：杏林、懸壺；師：春風化雨、作育英才（桃李興悲是師長喪）；男壽：南極星輝、樹茂椿庭（瑤池春永是女壽、福壽全歸是喪事）。'},
+   {t:'c',ic:'plaque',k:'壽 vs 喪',w:['灰','灰原哀','有一則題辭，絕對不能出現在喜事上。'],ev:'喜事禁用的題辭',q:'下列題辭，何者「不」適合用來祝賀？',o:['福壽雙全','福壽全歸','椿萱並茂','松柏長青'],a:1,e:'福壽全歸＝高壽而終，是喪事題辭（103 會考）。'},
+   {t:'c',ic:'note',k:'便條判讀',w:['柯','柯南','密信裡夾著一張便條。'],ev:'便條的資訊',doc:'小蘭：\n　　今早接到妳的電話，得知園子生病住院，明天放學我會跟妳一起去探望。慰問卡我已經買好，放在妳的抽屜裡。\n　　　　　　　　　　世良留　十月五日午休',q:'根據這張便條，下列何者正確？',o:['世良已經探望過園子','這張便條寫於午休時間','慰問卡放在園子抽屜','便條少了末啟詞不合格'],a:1,e:'署名後寫「十月五日午休」。世良「明天」才要去探望；卡片放在小蘭的抽屜；便條本來就可省略末啟詞。'},
+   {t:'c',ic:'letter',k:'書信用語',w:['赤','赤井秀一','如果小蘭要寫信給她的母親英理……'],ev:'寫給母親的用語',q:'小蘭寫信給媽媽，下列哪一組用語最恰當？',o:['膝下／敬請　福安／女蘭叩上','道鑒／敬請　教安／女蘭敬上','臺鑒／順頌　時祺／蘭敬啟','膝下／即問　近好／女蘭手書'],a:0,e:'寫給父母：提稱語「膝下」、問候語「敬請　福安」、末啟詞「叩上」。'},
+   {t:'c',ic:'invite',k:'柬帖判讀',w:['柯','柯南','還有一張工藤家的請柬。'],ev:'彌月請柬',doc:'　　謹詹於十一月三日（星期日）為長孫彌月敬備湯餅　恭請\n闔第光臨\n　　　　　　　　工藤優作　有希子　鞠躬\n席設：米花飯店　　時間：中午十二時入席',q:'關於這張請柬，下列何者正確？',o:['這是孫子滿月的宴席','發帖人是孩子的爸媽','只邀請受帖人一個人','這張柬帖缺少地點'],a:0,e:'「長孫彌月」：發帖人是祖父母，慶祝孫子滿月（湯餅＝滿月酒）。闔第光臨＝全家光臨；有「席設」。'},
+   {t:'c',ic:'clock',k:'時辰與年齡',w:['灰','灰原哀','另一張請柬寫著「巳時」和「八秩晉五」。'],ev:'時辰與年齡',q:'「謹訂於巳時，為家嚴八秩晉五壽辰敬備桃樽」，下列何者正確？',o:['壽星是發帖人的媽媽','宴會約上午九點開始','壽星今年剛好八十歲','這是一場孩子滿月酒'],a:1,e:'巳時＝上午 9～11 點；家嚴＝父親；八秩晉五＝85 歲；桃樽＝壽宴。'},
+   {t:'c',ic:'scroll',k:'文言書信',w:['赤','赤井秀一','這段文言開頭，藏著寫信人的心情。'],ev:'書信開頭的寒暄',q:'「久疏音問，時切馳思。頃奉手書，藉悉府上均安」不包含下列哪一種意思？',o:['很久沒有聯絡','時常思念對方','剛收到來信','打算登門拜訪'],a:3,e:'久疏音問＝很久沒聯絡；時切馳思＝常常思念；頃奉手書＝剛收到信；藉悉府上均安＝得知對方家中平安。文中沒有要去拜訪。'},
+   {t:'c',ic:'pen',k:'抬頭與側書',w:['柯','柯南','密信的寫法，透露出寫信人懂不懂規矩。'],ev:'格式的規矩',q:'下列書信寫法，何者正確？',o:['「舍弟志明」只側寫「舍弟」','提到「家父」時要縮小偏右寫','「吾　兄」空一格是表示自謙','稱謂「父親大人」要空兩格'],a:0,e:'只側稱呼不側名字。長輩不側書；「吾　兄」空格是挪抬，表示尊敬對方；稱謂要頂格。'},
+   {t:'c',ic:'mail',k:'綜合判斷',w:['灰','灰原哀','最後一個問題……哪一種做法才是對的？'],ev:'應用文的常識',q:'下列做法，何者最恰當？',o:['用便條告知提款卡密碼','給老師的信主旨寫有事','明信片寫林老師道啟','信封中欄稱爸爸為先生'],a:3,e:'信封中欄是郵差口吻，寫給父親也要寫「先生」。機密不用便條；電子郵件主旨要具體；明信片用「收」。'}
+  ],
+  fin:{face:'柯',who:'柯南',say:'所有暗號都解開了。現在，讀懂這封密信的真正內容！',
+   doc:'　　明晚亥時，假杯戶飯店，為那位大人七秩晉一壽辰敬備桃樽。屆時請攜「福壽全歸」匾額一方，作為賀禮。\n　　　　　　　　　　　　　　　　琴酒　謹訂',
+   steps:[
+    {t:'c',q:'密信約定的時間是？',o:['晚上 7～9 點','晚上 9～11 點','晚上 11～1 點','下午 5～7 點'],a:1,e:'亥時＝晚上 9～11 點（子時 23 點起算，亥時是最後一個時辰）。'},
+    {t:'c',q:'密信要求帶的匾額，有什麼問題？',o:['那是喪事用語不能祝壽','那只能送給女性的長輩','那是新居落成時的賀辭','那是醫院開業時的賀辭'],a:0,e:'福壽全歸是喪事題辭，用在壽宴上非常失禮。'},
+    {t:'c',q:'在壽宴送上喪事的匾額，透露出組織真正的意圖是？',o:['暗示宴會是設下的圈套','組織成員都不懂應用文','那位大人今年剛好百歲','他們想送一份昂貴禮物'],a:0,e:'祝壽卻送喪事題辭，表示這場「壽宴」另有目的，是一個圈套。'}],
+   end:'柯南和赤井提前埋伏在杯戶飯店。一塊寫錯的匾額，讓黑衣組織的圈套提前曝光。灰原鬆了一口氣：「沒想到應用文，也能救人一命。」'}}
 ];
 
 const KEY='ywx-conan-gh1';
@@ -469,19 +496,21 @@ const AVS={
 const AV=(id,cls='av')=>{ const a=AVS[id]; if(!a) return ''; return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a.bg}"/><clipPath id="c-${cls}-${id}"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c-${cls}-${id})">${a.svg}</g></svg>`; };
 const role=()=>ROLES.find(r=>r.id===S.role)||null;
 const has=id=>S.role===id;
-const RL={"conan": [["兩封信放在一起比，破綻就藏在格式裡。", "注意稱謂有沒有頂格，還有信末用的是哪個末啟詞。", "格式就是證據，這次又是靠細節破的案子。"], ["信封糊了沒關係，提稱語和問候語就是收信人的指紋。", "「膝下」給父母、「道鑒」給老師，先從最好認的配起。", "四封信都物歸原主，偵探團又完成一件委託。"], ["三張便條、三個時間，照順序讀就能還原經過。", "注意每張便條寫的時間，還有是「借」還是「還」。", "便條把事情交代得清清楚楚，只是博士忘了看。"], ["真正的親戚稱謂不會出錯，聽仔細了。", "介紹自己的弟弟，該用「家」還是「舍」？", "一個字就露出破綻，稱謂可是很重要的。"], ["匾額上的題辭會說話，看清楚場合就能找到密碼。", "醫院、學校、飯店、新居，各自對應哪一句題辭？", "題辭配對完成，保險箱也打開了。"], ["基德把預告函寫成請柬……真是他的作風。", "「午時」是幾點？「假」在柬帖裡是什麼意思？", "時間、地點、事由都解出來了，下次一定要抓到他。"], ["一千年前的信，也是照著書信的規矩寫的。", "「在光之愚」的「光」，是誰的名字？", "古人收到禮物也會寫信道謝，禮貌從古至今都沒變。"]], "heiji": [["冒名寫信？哼，這種案子交給我這個西方的名偵探！", "寫給老爸的信用「敬啟」？在大阪可沒人這樣寫。", "怎樣，這次是我先看出破綻的吧！"], ["小鬼們別哭，信紙上的用語就是線索！", "問候語「請」配「安」、「頌」配「祺」，照這個去對！", "大阪的偵探，連信件都會分！"], ["小偷？在我面前休想跑掉！", "「拿走了，明天就還」，這可不是小偷會留的話吧？", "原來不是小偷啊……害我白緊張一場！"], ["冒牌貨？讓我一個一個問清楚！", "家大舍小，自己的弟弟可不能說「家弟」！", "連稱謂都講錯，還想混進來偷東西？"], ["題辭？交給我這個西方的名偵探！", "杏林是醫生、春風化雨是老師，這個我在大阪學過！", "還好沒讓博士把輓聯送去壽宴，真是驚險！"], ["怪盜基德！這次換我來抓你！", "柬帖裡的「假」不是假的，是「借」的意思！", "可惡，又被他用煙霧彈跑了！"], ["文言文？我可沒在怕的！", "「令郎」是對方的兒子，別搞錯了！", "原來司馬光也會拖延回信啊，我放心了！"]], "ran": [["是寫給爸爸的信……我一定要找出是誰冒充我！", "我寫信一定頂格寫「父親大人」，最後寫「叩上」。", "原來是園子……下次要好好教她怎麼寫信。"], ["大家別擔心，我們一起把信送到對的人手上。", "寫給老師的信，開頭會用「道鑒」喔。", "太好了，大家的心意都送出去了。"], ["博士別急，我們一起看看便條上寫了什麼。", "看哪一張便條寫了「拿走」那件發明。", "還好不是被偷了，博士下次要記得看門口喔。"], ["園子的派對，我一定要幫她抓到冒牌貨！", "向別人介紹自己的弟弟，應該說「舍弟」吧？", "有京極先生在，冒牌貨跑不掉的！"], ["博士別擔心，我們一起想起密碼！", "先找醫院用的題辭，再找學校的。", "幸好發現了那張壽幛，不然鄰居奶奶會很難過的。"], ["基德的預告函？我也來幫忙解讀！", "「七秩晉一」的「秩」是十年喔。", "雖然基德跑了，但我們準時到了現場！"], ["一千年前的人寫的信……好想知道他寫了什麼。", "他收到了禮物，很久沒空回信，所以覺得很抱歉。", "收到禮物要記得道謝，這點跟現在一樣呢。"]], "ai": [["冒名信件？真是無聊的惡作劇。不過格式騙不了人。", "比較兩封信的第一行和最後一行，答案就很明顯了。", "連末啟詞都會用錯，冒充別人之前應該先做功課。"], ["淋濕的信？你們幾個還真會找麻煩。", "提稱語看身分：父母、長輩、師長、平輩、晚輩，各有固定用語。", "下次寫完信記得收好，別再讓我收拾了。"], ["博士，你的發明又不見了？", "把三張便條依時間排好，誰做了什麼就一目了然。", "博士，下次出門前先看一下門口的紙條吧。"], ["上流社會的派對……稱謂錯一個字就很顯眼了。", "四句話裡，只有一句把「家」和「舍」用反了。", "想冒充上流人士，至少先把「家大舍小」背熟。"], ["博士，你又忘了密碼……我早就提醒過你了。", "別把「杏林」和「杏壇」搞混，一個是醫界，一個是教育界。", "分不清壽幛和輓聯，比忘記密碼更危險。"], ["怪盜也懂柬帖用語……還真是個怪人。", "時辰從子時 23 點開始算，每個時辰兩小時。", "他每次都留下預告，大概是希望有人看得懂吧。"], ["連一千年前的信都要推理……江戶川同學，加油吧。", "先找寫信人的自稱，再找「令」字指的是誰。", "你看，就算是古人，也知道晚回信要道歉。"]], "sera": [["有趣！冒名信件的案子，我世良真純接下了！", "看看兩封信開頭的位置，和信末那兩個字。", "偵探的直覺加上書信格式，完美破案！"], ["少年偵探團的委託？我最喜歡了！", "先找「膝下」和「道鑒」，剩下兩封就簡單了！", "偵探團的信件配對大成功！"], ["失蹤的發明？讓我來找出真相！", "便條上寫著「拿走」的那一張，就是關鍵！", "真相大白！原來是借走了啊。"], ["派對裡的冒牌貨？這種推理我最拿手了！", "注意誰在介紹自己的家人，用字對不對。", "截拳道還沒出手，推理就先把他打倒了！"], ["解密碼？聽起來好刺激！", "四塊匾額依序是醫院、學校、飯店、新居，一個一個找！", "密碼 1324，保險箱打開啦！"], ["基德的預告函！我早就想跟他交手了！", "先解出「午時」的時間，再看「假」字！", "下次一定要親手抓住基德！"], ["古代的信件也藏著線索！我要看看！", "「比來」是近來，「不遑」是沒空，把詞換成白話再讀一次！", "文言書信也難不倒我！"]], "kid": [["冒充別人可是我的專長……不過寫信這麼粗心，可不是我的作風。", "真正的偽裝要連細節都一樣，乙信的結尾露餡了。", "冒名要像魔術一樣不留破綻，這位小姐還差得遠呢。"], ["信件失去了名字？讓我用魔術找回它們的主人吧。", "每一句問候語都是一張牌，翻開就知道是寫給誰。", "魔術結束，四封信都回到正確的人手中了。"], ["有人比我先一步取走了寶物？真有意思。", "真正的小偷不會留名字，更不會說明天歸還。", "借東西還會留便條，真是個有禮貌的「怪盜」呢。"], ["混進派對的冒牌貨？我可是專業的……他太不專業了。", "偽裝成別人，連稱謂都要模仿得一模一樣。", "連「舍弟」都說錯，這種偽裝我給零分。"], ["保險箱？那可是我的專長。", "密碼不在鎖上，而在匾額的題辭裡。", "這次就不偷了，把設計圖還給博士吧。"], ["咳……這張預告函，寫得還不錯吧？", "我選在「午時」登場，地點是「借」來的美術館。", "各位，柬帖用語都看懂了嗎？那我們下次見。"], ["古書裡夾著的信……就像一件千年的寶物。", "這封信的主角是一塊石月屏，司馬光非常喜歡它。", "這塊石月屏，連我都想去看一眼呢。"]]};
-const rl=(cid,k)=>{ const r=role(); const a=r&&RL[r.id]; return a?a[cid-1][k]:''; };
+const RL={"conan": [["兩封信放在一起比，破綻就藏在格式裡。", "注意稱謂有沒有頂格，還有信末用的是哪個末啟詞。", "格式就是證據，這次又是靠細節破的案子。"], ["信封糊了沒關係，提稱語和問候語就是收信人的指紋。", "「膝下」給父母、「道鑒」給老師，先從最好認的配起。", "四封信都物歸原主，偵探團又完成一件委託。"], ["三張便條、三個時間，照順序讀就能還原經過。", "注意每張便條寫的時間，還有是「借」還是「還」。", "便條把事情交代得清清楚楚，只是博士忘了看。"], ["真正的親戚稱謂不會出錯，聽仔細了。", "介紹自己的弟弟，該用「家」還是「舍」？", "一個字就露出破綻，稱謂可是很重要的。"], ["匾額上的題辭會說話，看清楚場合就能找到密碼。", "醫院、學校、飯店、新居，各自對應哪一句題辭？", "題辭配對完成，保險箱也打開了。"], ["基德把預告函寫成請柬……真是他的作風。", "「午時」是幾點？「假」在柬帖裡是什麼意思？", "時間、地點、事由都解出來了，下次一定要抓到他。"], ["一千年前的信，也是照著書信的規矩寫的。", "「在光之愚」的「光」，是誰的名字？", "古人收到禮物也會寫信道謝，禮貌從古至今都沒變。"], ["黑衣組織……這次絕對不能讓他們得逞。", "注意時辰，還有那塊匾額的題辭是喜還是喪。", "一塊寫錯的匾額，就讓他們的圈套曝光了。"]], "heiji": [["冒名寫信？哼，這種案子交給我這個西方的名偵探！", "寫給老爸的信用「敬啟」？在大阪可沒人這樣寫。", "怎樣，這次是我先看出破綻的吧！"], ["小鬼們別哭，信紙上的用語就是線索！", "問候語「請」配「安」、「頌」配「祺」，照這個去對！", "大阪的偵探，連信件都會分！"], ["小偷？在我面前休想跑掉！", "「拿走了，明天就還」，這可不是小偷會留的話吧？", "原來不是小偷啊……害我白緊張一場！"], ["冒牌貨？讓我一個一個問清楚！", "家大舍小，自己的弟弟可不能說「家弟」！", "連稱謂都講錯，還想混進來偷東西？"], ["題辭？交給我這個西方的名偵探！", "杏林是醫生、春風化雨是老師，這個我在大阪學過！", "還好沒讓博士把輓聯送去壽宴，真是驚險！"], ["怪盜基德！這次換我來抓你！", "柬帖裡的「假」不是假的，是「借」的意思！", "可惡，又被他用煙霧彈跑了！"], ["文言文？我可沒在怕的！", "「令郎」是對方的兒子，別搞錯了！", "原來司馬光也會拖延回信啊，我放心了！"], ["黑衣組織？這次我陪你一起闖！", "亥時是晚上，那塊匾額更是大有問題！", "連題辭都拿來設圈套，真是一群可怕的傢伙。"]], "ran": [["是寫給爸爸的信……我一定要找出是誰冒充我！", "我寫信一定頂格寫「父親大人」，最後寫「叩上」。", "原來是園子……下次要好好教她怎麼寫信。"], ["大家別擔心，我們一起把信送到對的人手上。", "寫給老師的信，開頭會用「道鑒」喔。", "太好了，大家的心意都送出去了。"], ["博士別急，我們一起看看便條上寫了什麼。", "看哪一張便條寫了「拿走」那件發明。", "還好不是被偷了，博士下次要記得看門口喔。"], ["園子的派對，我一定要幫她抓到冒牌貨！", "向別人介紹自己的弟弟，應該說「舍弟」吧？", "有京極先生在，冒牌貨跑不掉的！"], ["博士別擔心，我們一起想起密碼！", "先找醫院用的題辭，再找學校的。", "幸好發現了那張壽幛，不然鄰居奶奶會很難過的。"], ["基德的預告函？我也來幫忙解讀！", "「七秩晉一」的「秩」是十年喔。", "雖然基德跑了，但我們準時到了現場！"], ["一千年前的人寫的信……好想知道他寫了什麼。", "他收到了禮物，很久沒空回信，所以覺得很抱歉。", "收到禮物要記得道謝，這點跟現在一樣呢。"], ["不管是誰寄來的信，我都會保護大家！", "「福壽全歸」……那不是祝壽用的吧？", "大家都平安無事，真是太好了。"]], "ai": [["冒名信件？真是無聊的惡作劇。不過格式騙不了人。", "比較兩封信的第一行和最後一行，答案就很明顯了。", "連末啟詞都會用錯，冒充別人之前應該先做功課。"], ["淋濕的信？你們幾個還真會找麻煩。", "提稱語看身分：父母、長輩、師長、平輩、晚輩，各有固定用語。", "下次寫完信記得收好，別再讓我收拾了。"], ["博士，你的發明又不見了？", "把三張便條依時間排好，誰做了什麼就一目了然。", "博士，下次出門前先看一下門口的紙條吧。"], ["上流社會的派對……稱謂錯一個字就很顯眼了。", "四句話裡，只有一句把「家」和「舍」用反了。", "想冒充上流人士，至少先把「家大舍小」背熟。"], ["博士，你又忘了密碼……我早就提醒過你了。", "別把「杏林」和「杏壇」搞混，一個是醫界，一個是教育界。", "分不清壽幛和輓聯，比忘記密碼更危險。"], ["怪盜也懂柬帖用語……還真是個怪人。", "時辰從子時 23 點開始算，每個時辰兩小時。", "他每次都留下預告，大概是希望有人看得懂吧。"], ["連一千年前的信都要推理……江戶川同學，加油吧。", "先找寫信人的自稱，再找「令」字指的是誰。", "你看，就算是古人，也知道晚回信要道歉。"], ["……是他們的味道。這封信，我一眼就認得。", "組織從不送沒有用意的禮。注意那塊匾額。", "這次……謝謝你們。"]], "sera": [["有趣！冒名信件的案子，我世良真純接下了！", "看看兩封信開頭的位置，和信末那兩個字。", "偵探的直覺加上書信格式，完美破案！"], ["少年偵探團的委託？我最喜歡了！", "先找「膝下」和「道鑒」，剩下兩封就簡單了！", "偵探團的信件配對大成功！"], ["失蹤的發明？讓我來找出真相！", "便條上寫著「拿走」的那一張，就是關鍵！", "真相大白！原來是借走了啊。"], ["派對裡的冒牌貨？這種推理我最拿手了！", "注意誰在介紹自己的家人，用字對不對。", "截拳道還沒出手，推理就先把他打倒了！"], ["解密碼？聽起來好刺激！", "四塊匾額依序是醫院、學校、飯店、新居，一個一個找！", "密碼 1324，保險箱打開啦！"], ["基德的預告函！我早就想跟他交手了！", "先解出「午時」的時間，再看「假」字！", "下次一定要親手抓住基德！"], ["古代的信件也藏著線索！我要看看！", "「比來」是近來，「不遑」是沒空，把詞換成白話再讀一次！", "文言書信也難不倒我！"], ["終於等到這一刻了！黑衣組織的案子我接了！", "亥時、杯戶飯店、福壽全歸，三條線索串起來！", "三條線索串在一起，真相就出來了！"]], "kid": [["冒充別人可是我的專長……不過寫信這麼粗心，可不是我的作風。", "真正的偽裝要連細節都一樣，乙信的結尾露餡了。", "冒名要像魔術一樣不留破綻，這位小姐還差得遠呢。"], ["信件失去了名字？讓我用魔術找回它們的主人吧。", "每一句問候語都是一張牌，翻開就知道是寫給誰。", "魔術結束，四封信都回到正確的人手中了。"], ["有人比我先一步取走了寶物？真有意思。", "真正的小偷不會留名字，更不會說明天歸還。", "借東西還會留便條，真是個有禮貌的「怪盜」呢。"], ["混進派對的冒牌貨？我可是專業的……他太不專業了。", "偽裝成別人，連稱謂都要模仿得一模一樣。", "連「舍弟」都說錯，這種偽裝我給零分。"], ["保險箱？那可是我的專長。", "密碼不在鎖上，而在匾額的題辭裡。", "這次就不偷了，把設計圖還給博士吧。"], ["咳……這張預告函，寫得還不錯吧？", "我選在「午時」登場，地點是「借」來的美術館。", "各位，柬帖用語都看懂了嗎？那我們下次見。"], ["古書裡夾著的信……就像一件千年的寶物。", "這封信的主角是一塊石月屏，司馬光非常喜歡它。", "這塊石月屏，連我都想去看一眼呢。"], ["黑衣組織的密信？這可不是魔術能解決的……不過讓我試試。", "壽宴送喪事題辭，這種戲法騙不了我。", "今晚的表演，就由我們來謝幕吧。"]]};
+const rl=(cid,k)=>{ const r=role(); const a=r&&RL[r.id]; return a&&a[cid-1]?a[cid-1][k]:''; };
 const meBadge=()=>{ const r=role(); return r?AV(r.id,'me'):''; };
 
+const MAIN=()=>CASES.filter(c=>!c.bonus);
+const lab=c=>c.bonus?'隱藏案件':c.id===7?'最終案件':'案件 '+c.id;
 const totalQ=c=>c.qs.length+c.fin.steps.length;
 
 function board(){
-  const six=CASES.slice(0,6).every(c=>S.done[c.id]);
+  const six=CASES.slice(0,6).every(c=>S.done[c.id]); const seven=MAIN().every(c=>S.done[c.id]);
   $('board').innerHTML=CASES.map(c=>{
-    const st=S.stat[c.id]; const lock=c.id===7&&!six;
+    const st=S.stat[c.id]; const lock=(c.id===7&&!six)||(c.bonus&&!seven);
     return `<button class="folder" data-id="${c.id}" ${lock?'disabled':''} type="button">
-      ${I(c.ic,'cov')}<span class="no">${c.id===7?'最終案件':'案件 '+c.id}</span><h3>${esc(c.title)}</h3><span class="sub">${esc(c.sub)}</span>
-      <span class="sub">${st?`第一次就答對 ${st.first}／${totalQ(c)}`:(lock?'前六案結案後解鎖':'委託人：'+esc(c.who))}</span>
+      ${I(c.ic,'cov')}<span class="no">${lab(c)}</span><h3>${c.bonus&&lock?'？？？':esc(c.title)}</h3><span class="sub">${c.bonus&&lock?'七案全破後解鎖':esc(c.sub)}</span>
+      <span class="sub">${st?`第一次就答對 ${st.first}／${totalQ(c)}`:(lock?(c.bonus?'給名偵探的最後挑戰':'前六案結案後解鎖'):'委託人：'+esc(c.who))}</span>
       <span class="bar"><i style="width:${S.done[c.id]?100:0}%"></i></span>${S.done[c.id]?'<span class="stamp">結案</span>':''}</button>`}).join('');
   $('boardTip').textContent=six?(S.done[7]?'全部結案！去看看排行榜吧。':'最終案件已解鎖！灰原在等你。'):'每案四階段：案發經過→線索卡→調查蒐證→推理時間。每結案一件，成績就會自動存檔。';
   for(const b of document.querySelectorAll('.folder'))b.addEventListener('click',()=>openCase(+b.dataset.id));
@@ -502,7 +531,7 @@ function scenesOf(c){ const r=role(), j=rl(c.id,0); const s=c.scenes.slice(); if
 function scene(){
   const c=cur.c, SC=scenesOf(c), s=SC[cur.sc], last=cur.sc>=SC.length-1;
   say(s[0],s[1],s[2]);
-  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${c.id===7?'最終案件':'案件 '+c.id}・案發經過</span><span>${cur.sc+1}／${SC.length}</span></div>
+  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${lab(c)}・案發經過</span><span>${cur.sc+1}／${SC.length}</span></div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(c.title)}</h2>
    <p class="line"><b>${esc(s[1])}</b>${esc(s[2])}</p></div></div>
    <div class="tools"><button class="main" id="bSc" type="button">${last?'查看線索卡':'繼續'}</button>${cur.sc>0?'<button class="tool" id="bScBack" type="button">上一句</button>':''}<button class="tool" id="bBack" type="button">回案件看板</button></div>`;
@@ -514,7 +543,7 @@ function scene(){
 function clues(){
   const c=cur.c; cur.stage='clue';
   say('柯','柯南','這些是破案需要的知識，先記下來，等一下調查時會用到！');
-  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${c.id===7?'最終案件':'案件 '+c.id}・線索卡</span><span>讀完再開始調查</span></div>
+  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${lab(c)}・線索卡</span><span>讀完再開始調查</span></div>
    <h2 style="font-size:clamp(24px,3.2vw,32px)">柯南的偵探筆記</h2>
    <div class="clues">${c.clues.map(k=>`<div class="clue"><h4>${I(k[0])}${esc(k[1])}</h4><p>${k[2]}</p></div>`).join('')}</div>
    ${c.doc?`<div class="doc">${nl(c.doc)}</div>`:''}
@@ -543,7 +572,7 @@ function next(){
     cur.items=shuffle(q.items);
     body=`<div class="seq" id="seq"><em>依序點選下方卡片</em></div><div class="opts" id="opts">${cur.items.map((t,i)=>`<button class="opt" data-i="${i}" type="button"><span class="k">${i+1}</span><span>${esc(t)}</span></button>`).join('')}</div>`;
   }else body=optsHTML(q);
-  const doc=c.doc&&q.k!=='書信用語'?`<div class="doc" style="font-size:15px">${nl(c.doc)}</div>`:'';
+  const doc=q.doc?`<div class="doc" style="font-size:16px">${nl(q.doc)}</div>`:c.doc&&q.k!=='書信用語'?`<div class="doc" style="font-size:15px">${nl(c.doc)}</div>`:'';
   $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${I(q.ic)}調查蒐證｜${it.retry?'重新調查・':''}${esc(q.k)}</span><span>證物 ${cur.solved}／${c.qs.length}・道具 ${cur.hints} 次</span></div>
    ${evRow()}${doc}<p class="q">${esc(q.q)}</p>${body}
    <div class="tools">${q.t==='o'?'<button class="tool" id="bUndo" type="button">重排</button><button class="main" id="bOk" type="button">確認順序</button>':'<button class="tool" id="bHint" type="button">'+I('key')+'博士的道具（刪兩個錯誤選項）</button>'}<button class="tool" id="bBack2" type="button">暫停，回看板</button></div>
@@ -641,17 +670,17 @@ function finJudge(ok){
 function closeCase(){
   const c=cur.c; S.done[c.id]=true; S.stat[c.id]={first:cur.first+cur.finFirst,total:totalQ(c)};
   S.wrong=S.wrong.filter(w=>w.c!==c.id).concat([...cur.missed].map(m=>({c:c.id,m})));
-  const all=CASES.every(x=>S.done[x.id]); if(all&&!S.end) S.end=Date.now();
+  const all=MAIN().every(x=>S.done[x.id]); if(all&&!S.end) S.end=Date.now();
   save(); hud(); $('pBar').style.width='100%';
-  say('柯','柯南',c.id===7?'全部案件都解決了。應用文的真相，只要看清「對象」和「場合」就不會錯！':'謎題解開了！下一件委託在看板上等著我們。');
-  $('pCard').innerHTML=`<div class="fin">${I('lens')}案件 ${c.id===7?'最終':c.id}・真相大白</div>
+  say('柯','柯南',c.bonus?'連黑衣組織的密信都破解了……你是真正的名偵探。':(all&&!S.done[8]?'七案全破！看板上出現了一封神秘的信……隱藏案件解鎖了！':(c.id===7?'全部案件都解決了。應用文的真相，只要看清「對象」和「場合」就不會錯！':'謎題解開了！下一件委託在看板上等著我們。')));
+  $('pCard').innerHTML=`<div class="fin">${I('lens')}${lab(c)}・真相大白</div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(30px,4vw,44px)">「${esc(c.title)}」結案！</h2><span class="stamp" style="position:static;display:inline-block;margin-top:6px">結案</span></div></div>
    <div class="end">${esc(c.fin.end)}</div>
    ${rl(c.id,2)?`<div class="rhint">${AV(role().id,'avs')}<div><b>${esc(role().name)}</b>${esc(rl(c.id,2))}</div></div>`:''}
    <p>第一次就答對 ${cur.first+cur.finFirst}／${totalQ(c)}</p><p id="saveMsg" style="font-weight:700"></p>
    ${cur.missed.size?`<div class="weak"><b>需要再複習：</b><ul>${[...cur.missed].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'<p>全部一次就破解，太厲害了！</p>'}
-   <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button><button class="tool" id="bResave" type="button">再存一次</button></div>`;
-  $('bB').onclick=all?report:board; $('bResave').onclick=()=>submitScore(summary());
+   <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button>${all&&!S.done[8]?'<button class="main" id="bHid" type="button" style="background:#1b1a17">挑戰隱藏案件</button>':''}<button class="tool" id="bResave" type="button">再存一次</button></div>`;
+  $('bB').onclick=all?report:board; if($('bHid')) $('bHid').onclick=()=>openCase(8); $('bResave').onclick=()=>submitScore(summary());
   submitScore(summary());   // 每結案一件就存檔到試算表
 }
 
@@ -659,14 +688,14 @@ function summary(){
   const done=CASES.filter(c=>S.done[c.id]);
   const first=done.reduce((a,c)=>a+(S.stat[c.id]?.first||0),0), asked=done.reduce((a,c)=>a+totalQ(c),0);
   const acc=asked?Math.round(first/asked*100):0; const t=secs();
-  const rank=done.length<CASES.length?'調查中':acc>=90?'名偵探':acc>=75?'少年偵探團王牌':acc>=60?'見習偵探':'米花町新人';
+  const rank=MAIN().some(c=>!S.done[c.id])?'調查中':(S.done[8]&&acc>=85)?'平成的福爾摩斯':acc>=90?'名偵探':acc>=75?'少年偵探團王牌':acc>=60?'見習偵探':'米花町新人';
   return {done,first,asked,acc,t,rank};
 }
 function report(){
   tick(); const m=summary();
-  const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}${role()?'（'+role().name+'）':''}\n結案：${m.done.length}／${CASES.length} 案\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}|${m.done.length}`;
+  const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}${role()?'（'+role().name+'）':''}\n結案：${MAIN().filter(c=>S.done[c.id]).length}／7 案${S.done[8]?'＋隱藏案件':''}\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}|${m.done.length}`;
   $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}${role()?'（'+esc(role().name)+'）':''}</p><h2>結案報告</h2></div><div style="display:flex;align-items:center;gap:14px">${role()?AV(role().id,'avbig'):''}<div class="rank">${m.rank}</div></div></div>
-   <div class="figs"><div class="fig">分數<b>${S.score}</b></div><div class="fig">第一次答對率<b>${m.acc}%</b></div><div class="fig">結案<b>${m.done.length}／${CASES.length}</b></div><div class="fig">最高連擊<b>${S.best}</b></div><div class="fig">用時<b>${fmt(m.t)}</b></div></div>
+   <div class="figs"><div class="fig">分數<b>${S.score}</b></div><div class="fig">第一次答對率<b>${m.acc}%</b></div><div class="fig">結案<b>${MAIN().filter(c=>S.done[c.id]).length}／7${S.done[8]?'＋隱':''}</b></div><div class="fig">最高連擊<b>${S.best}</b></div><div class="fig">用時<b>${fmt(m.t)}</b></div></div>
    <h3 style="margin-bottom:8px">各案件第一次答對</h3>
    <div class="rows">${CASES.map(c=>{const st=S.stat[c.id];const p=st?Math.round(st.first/totalQ(c)*100):0;return `<div class="row"><span>${I(c.ic)} ${esc(c.title)}</span><span class="b"><i style="width:${p}%"></i></span><span>${st?st.first+'／'+totalQ(c):'—'}</span></div>`}).join('')}</div>
    <div class="weak"><b>需要再複習的考點</b>${S.wrong.length?`<ul>${S.wrong.map(w=>`<li>${esc(w.m)}</li>`).join('')}</ul>`:'<p style="margin:6px 0 0">沒有！每一題都第一次就答對。</p>'}</div>
@@ -709,7 +738,7 @@ function getJSON(url,ok,fail){
 }
 function lbRows(list,me){
   return '<thead><tr><th>名次</th><th>班級</th><th>偵探</th><th>已結案關卡</th><th class="n">分數</th><th class="n">答對率</th><th class="n">用時</th></tr></thead><tbody>'+
-   list.map((r,i)=>`<tr class="${me&&r.id===me?'me':''}"><td><span class="medal">${i+1}</span></td><td>${esc(r.cls||'')}</td><td>${esc(r.name)}</td><td><span class="cs" title="已結案 ${esc(r.done)}／7">${[1,2,3,4,5,6,7].map(k=>`<i class="${r.cases.includes(k)?'on':''}">${k===7?'終':k}</i>`).join('')}</span></td><td class="n">${esc(r.score)}</td><td class="n">${esc(r.acc)}%</td><td class="n">${esc(fmt(+r.t||0))}</td></tr>`).join('')+'</tbody>';
+   list.map((r,i)=>`<tr class="${me&&r.id===me?'me':''}"><td><span class="medal">${i+1}</span></td><td>${esc(r.cls||'')}</td><td>${esc(r.name)}</td><td><span class="cs" title="已結案 ${esc(r.cases.length)} 件">${[1,2,3,4,5,6,7,8].map(k=>`<i class="${r.cases.includes(k)?'on':''}${k===8?' hid':''}">${k===7?'終':k===8?'隱':k}</i>`).join('')}</span></td><td class="n">${esc(r.score)}</td><td class="n">${esc(r.acc)}%</td><td class="n">${esc(fmt(+r.t||0))}</td></tr>`).join('')+'</tbody>';
 }
 const sortLB=a=>a.sort((x,y)=>(y.score-x.score)||(y.acc-x.acc)||(x.t-y.t));
 function rankView(){

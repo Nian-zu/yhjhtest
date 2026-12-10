@@ -20,7 +20,7 @@ function num_(v, max) { const x = Math.round(Number(v) || 0); return Math.max(0,
 
 // 寫入／更新一筆成績（同一筆紀錄ID只保留一列、最新最高分）
 function saveRow_(d) {
-  const row = [new Date(), clean_(d.cls, 6), clean_(d.name, 16), num_(d.score, 99999), num_(d.acc, 100), num_(d.t, 36000), clean_(d.rid, 24), num_(d.done, 7), String(d.cases || '').replace(/[^0-9,]/g, '').split(',').filter(String).join('、')];
+  const row = [new Date(), clean_(d.cls, 6), clean_(d.name, 16), num_(d.score, 99999), num_(d.acc, 100), num_(d.t, 36000), clean_(d.rid, 24), num_(d.done, 8), String(d.cases || '').replace(/[^0-9,]/g, '').split(',').filter(String).join('、')];
   if (!row[2] || !row[6]) return 'skip';
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
