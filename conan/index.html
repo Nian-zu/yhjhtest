@@ -261,12 +261,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
     <div class="tools" style="margin:0 0 12px"><button class="tool" id="fMine" type="button">我的班級</button><button class="tool" id="fAll" type="button">全部班級</button><button class="main" id="bRefresh" type="button">重新整理</button></div>
     <div id="lbState" class="note">正在連線排行榜……</div>
     <div class="scroll"><table class="lb" id="lb"></table></div>
-    <details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">老師專用：貼上學生的結案報告，產生排行榜</summary>
-      <p class="note">學生無法登入時使用。把學生複製的結案報告（可一次貼很多份）貼在下面，按「排名」。</p>
-      <textarea class="paste" id="iPaste" placeholder="貼上結案報告……"></textarea>
-      <div class="tools"><button class="main" id="bParse" type="button">排名</button></div>
-      <div class="scroll"><table class="lb" id="lb2"></table></div>
-    </details>
+    
   </div>
 </section>
 <p style="color:#e9efff;font-size:13px;text-align:center;margin-top:28px">本遊戲為國文課自編教材，案件故事為原創情節，人物名稱借用自《名偵探柯南》。</p>
@@ -660,7 +655,7 @@ const sortLB=a=>a.sort((x,y)=>(y.score-x.score)||(y.acc-x.acc)||(x.t-y.t));
 function rankView(){
   show('vRank'); $('lb').innerHTML='';
   $('fMine').className=lbScope==='mine'?'main':'tool'; $('fAll').className=lbScope==='all'?'main':'tool';
-  if(!GAS_URL){ $('lbState').textContent='排行榜還沒連上試算表。請把結案報告複製給老師，老師可用下方的工具排名。'; return; }
+  if(!GAS_URL){ $('lbState').textContent='排行榜還沒連上試算表。請稍後再試，或把結案報告複製給老師。'; return; }
   $('lbState').textContent='正在讀取排行榜……';
   const cls=lbScope==='mine'?(S.cls||''):'';
   jsonp(GAS_URL+'?cls='+encodeURIComponent(cls),d=>{
@@ -672,16 +667,6 @@ function rankView(){
 $('fMine').onclick=()=>{ lbScope='mine'; rankView(); };
 $('fAll').onclick=()=>{ lbScope='all'; rankView(); };
 $('bRefresh').onclick=rankView;
-$('bParse').onclick=()=>{
-  const seen={};
-  for(const line of $('iPaste').value.split(/\r?\n/)){
-    const m=line.match(/#YWX\|([^|]*)\|([^|]*)\|(\d+)\|(\d+)\|(\d+)(?:\|(\d+))?/); if(!m)continue;
-    const r={id:'',cls:m[1].trim(),name:m[2].trim()||'無名偵探',score:+m[3],acc:+m[4],t:+m[5],done:+(m[6]||0)};
-    const k=r.cls+'|'+r.name; if(!seen[k]||seen[k].score<r.score) seen[k]=r;
-  }
-  const rows=Object.values(seen);
-  $('lb2').innerHTML=rows.length?lbRows(sortLB(rows)):'<tbody><tr><td>沒有找到結案報告。請確認貼上的內容包含最後一行「#YWX|……」。</td></tr></tbody>';
-};
 $('bRank').onclick=rankView; $('bRankBack').onclick=board;
 
 let pickRole='';
