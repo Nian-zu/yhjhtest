@@ -573,15 +573,15 @@ function closeCase(){
   S.wrong=S.wrong.filter(w=>w.c!==c.id).concat([...cur.missed].map(m=>({c:c.id,m})));
   const all=CASES.every(x=>S.done[x.id]); if(all&&!S.end) S.end=Date.now();
   save(); hud(); $('pBar').style.width='100%';
-  submitScore(summary());   // 每結案一件就存檔到試算表
   say('柯','柯南',c.id===7?'全部案件都解決了。應用文的真相，只要看清「對象」和「場合」就不會錯！':'謎題解開了！下一件委託在看板上等著我們。');
   $('pCard').innerHTML=`<div class="fin">${I('lens')}案件 ${c.id===7?'最終':c.id}・真相大白</div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(30px,4vw,44px)">「${esc(c.title)}」結案！</h2><span class="stamp" style="position:static;display:inline-block;margin-top:6px">結案</span></div></div>
    <div class="end">${esc(c.fin.end)}</div>
-   <p>第一次就答對 ${cur.first+cur.finFirst}／${totalQ(c)}　${GAS_URL?'・成績已自動存檔':''}</p>
+   <p>第一次就答對 ${cur.first+cur.finFirst}／${totalQ(c)}</p><p id="saveMsg" style="font-weight:700"></p>
    ${cur.missed.size?`<div class="weak"><b>需要再複習：</b><ul>${[...cur.missed].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'<p>全部一次就破解，太厲害了！</p>'}
-   <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button></div>`;
-  $('bB').onclick=all?report:board;
+   <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button><button class="tool" id="bResave" type="button">再存一次</button></div>`;
+  $('bB').onclick=all?report:board; $('bResave').onclick=()=>submitScore(summary());
+  submitScore(summary());   // 每結案一件就存檔到試算表
 }
 
 function summary(){
@@ -608,11 +608,14 @@ function report(){
 // ---------- leaderboard (Google Apps Script + 試算表)
 const GAS_URL='https://script.google.com/macros/s/AKfycbwi_cuc3DXvPhNdg-R-4kCowAxD1oxLgJd4kjWeRot8qrGq1FdXdyW8lgVrlssgYFG5_w/exec';
 let lbScope='mine';
+function setSave(t,ok){ const el=document.getElementById('saveMsg'); if(el){ el.textContent=t; el.style.color=ok?'var(--ok)':'var(--red)'; } }
 function submitScore(m){
   if(!GAS_URL) return;
   if(!S.rid){ S.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); save(); }
-  const body=JSON.stringify({rid:S.rid,cls:S.cls,name:S.name,score:S.score,acc:m.acc,t:m.t,done:m.done.length});
-  try{ fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).then(()=>{ S.sent=true; save(); }).catch(()=>{}); }catch(e){}
+  const q=new URLSearchParams({act:'save',rid:S.rid,cls:S.cls,name:S.name,score:S.score,acc:m.acc,t:m.t,done:m.done.length});
+  setSave('正在存檔到排行榜……',true);
+  jsonp(GAS_URL+'?'+q.toString(),d=>{ if(d&&d.ok){ S.saved=m.done.length; save(); setSave('✓ 成績已存進排行榜',true); } else setSave('存檔失敗，請按「再存一次」。',false); },
+    ()=>setSave('存檔失敗：連不上排行榜。請按「再存一次」，若仍失敗請告訴老師。',false));
 }
 function jsonp(url,ok,fail){
   const cb='lbcb'+Date.now()+Math.floor(Math.random()*1e4); const sc=document.createElement('script'); let done=false;
@@ -637,7 +640,7 @@ function rankView(){
     const list=sortLB((Array.isArray(d&&d.rows)?d.rows:[]).map(v=>({id:String(v.rid||''),cls:String(v.cls||''),name:String(v.name||'無名偵探'),score:+v.score||0,acc:+v.acc||0,t:+v.t||0,done:+v.done||0}))).slice(0,50);
     $('lbState').textContent=list.length?`${cls?cls+' 班':'全部班級'}共 ${list.length} 位偵探上榜（每結案一件就會更新）。分數相同時，比答對率，再比用時。`:'還沒有人結案。成為第一位登上排行榜的偵探吧！';
     $('lb').innerHTML=list.length?lbRows(list,S.rid):'';
-  },()=>{ $('lbState').textContent='排行榜暫時讀取失敗，請按「重新整理」再試一次。'; });
+  },()=>{ $('lbState').textContent='排行榜讀取失敗。請按「重新整理」再試一次；若一直失敗，請老師確認 Apps Script 的存取權限是「所有人」。'; });
 }
 $('fMine').onclick=()=>{ lbScope='mine'; rankView(); };
 $('fAll').onclick=()=>{ lbScope='all'; rankView(); };
