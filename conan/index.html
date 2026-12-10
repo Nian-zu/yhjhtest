@@ -56,7 +56,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
   <h1><svg class="lens" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3"/><path d="M20 20l8 8" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/></svg>應用文事件簿</h1>
   <div class="stats">
     <span class="chip">偵探 <b id="sName">—</b></span>
-    <span class="chip">時間 <b id="sTime">00:00</b> / 30:00</span>
+    <span class="chip">時間 <b id="sTime">00:00</b></span>
     <span class="chip">分數 <b id="sScore">0</b></span>
     <span class="chip">連擊 <b id="sCombo">0</b></span>
   </div>
@@ -134,7 +134,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 <style>
 .play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .who{display:flex;gap:12px;align-items:flex-start;color:var(--on)}
-.face{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;background:var(--paper);color:var(--bg);border:3px solid #fff}
+.face{flex:none;overflow:hidden;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;background:var(--paper);color:var(--bg);border:3px solid #fff}
 .bubble{background:#fff;color:#1b1a17;border-radius:4px 16px 16px 16px;padding:10px 14px;max-width:62em}
 .bubble b{color:#1f4fbf}
 .card{background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
@@ -187,6 +187,9 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .role[aria-checked=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent);background:var(--paper)}
 .role .rf{flex:none;width:52px;height:52px}
 .me{width:26px;height:26px;margin-right:6px;vertical-align:-7px;display:inline-block}
+.rhint{display:flex;gap:12px;align-items:center;background:var(--paper2);border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.rhint b{display:block;font-size:14px;color:var(--red)}
+.pav{width:100%;height:100%;display:block}
 .avs{width:34px;height:34px;flex:none}
 .avbig{width:84px;height:84px;flex:none}
 .role b{display:block;font-size:16px}
@@ -466,6 +469,8 @@ const AVS={
 const AV=(id,cls='av')=>{ const a=AVS[id]; if(!a) return ''; return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a.bg}"/><clipPath id="c-${cls}-${id}"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c-${cls}-${id})">${a.svg}</g></svg>`; };
 const role=()=>ROLES.find(r=>r.id===S.role)||null;
 const has=id=>S.role===id;
+const RL={"conan": [["兩封信放在一起比，破綻就藏在格式裡。", "注意稱謂有沒有頂格，還有信末用的是哪個末啟詞。", "格式就是證據，這次又是靠細節破的案子。"], ["信封糊了沒關係，提稱語和問候語就是收信人的指紋。", "「膝下」給父母、「道鑒」給老師，先從最好認的配起。", "四封信都物歸原主，偵探團又完成一件委託。"], ["三張便條、三個時間，照順序讀就能還原經過。", "注意每張便條寫的時間，還有是「借」還是「還」。", "便條把事情交代得清清楚楚，只是博士忘了看。"], ["真正的親戚稱謂不會出錯，聽仔細了。", "介紹自己的弟弟，該用「家」還是「舍」？", "一個字就露出破綻，稱謂可是很重要的。"], ["匾額上的題辭會說話，看清楚場合就能找到密碼。", "醫院、學校、飯店、新居，各自對應哪一句題辭？", "題辭配對完成，保險箱也打開了。"], ["基德把預告函寫成請柬……真是他的作風。", "「午時」是幾點？「假」在柬帖裡是什麼意思？", "時間、地點、事由都解出來了，下次一定要抓到他。"], ["一千年前的信，也是照著書信的規矩寫的。", "「在光之愚」的「光」，是誰的名字？", "古人收到禮物也會寫信道謝，禮貌從古至今都沒變。"]], "heiji": [["冒名寫信？哼，這種案子交給我這個西方的名偵探！", "寫給老爸的信用「敬啟」？在大阪可沒人這樣寫。", "怎樣，這次是我先看出破綻的吧！"], ["小鬼們別哭，信紙上的用語就是線索！", "問候語「請」配「安」、「頌」配「祺」，照這個去對！", "大阪的偵探，連信件都會分！"], ["小偷？在我面前休想跑掉！", "「拿走了，明天就還」，這可不是小偷會留的話吧？", "原來不是小偷啊……害我白緊張一場！"], ["冒牌貨？讓我一個一個問清楚！", "家大舍小，自己的弟弟可不能說「家弟」！", "連稱謂都講錯，還想混進來偷東西？"], ["題辭？交給我這個西方的名偵探！", "杏林是醫生、春風化雨是老師，這個我在大阪學過！", "還好沒讓博士把輓聯送去壽宴，真是驚險！"], ["怪盜基德！這次換我來抓你！", "柬帖裡的「假」不是假的，是「借」的意思！", "可惡，又被他用煙霧彈跑了！"], ["文言文？我可沒在怕的！", "「令郎」是對方的兒子，別搞錯了！", "原來司馬光也會拖延回信啊，我放心了！"]], "ran": [["是寫給爸爸的信……我一定要找出是誰冒充我！", "我寫信一定頂格寫「父親大人」，最後寫「叩上」。", "原來是園子……下次要好好教她怎麼寫信。"], ["大家別擔心，我們一起把信送到對的人手上。", "寫給老師的信，開頭會用「道鑒」喔。", "太好了，大家的心意都送出去了。"], ["博士別急，我們一起看看便條上寫了什麼。", "看哪一張便條寫了「拿走」那件發明。", "還好不是被偷了，博士下次要記得看門口喔。"], ["園子的派對，我一定要幫她抓到冒牌貨！", "向別人介紹自己的弟弟，應該說「舍弟」吧？", "有京極先生在，冒牌貨跑不掉的！"], ["博士別擔心，我們一起想起密碼！", "先找醫院用的題辭，再找學校的。", "幸好發現了那張壽幛，不然鄰居奶奶會很難過的。"], ["基德的預告函？我也來幫忙解讀！", "「七秩晉一」的「秩」是十年喔。", "雖然基德跑了，但我們準時到了現場！"], ["一千年前的人寫的信……好想知道他寫了什麼。", "他收到了禮物，很久沒空回信，所以覺得很抱歉。", "收到禮物要記得道謝，這點跟現在一樣呢。"]], "ai": [["冒名信件？真是無聊的惡作劇。不過格式騙不了人。", "比較兩封信的第一行和最後一行，答案就很明顯了。", "連末啟詞都會用錯，冒充別人之前應該先做功課。"], ["淋濕的信？你們幾個還真會找麻煩。", "提稱語看身分：父母、長輩、師長、平輩、晚輩，各有固定用語。", "下次寫完信記得收好，別再讓我收拾了。"], ["博士，你的發明又不見了？", "把三張便條依時間排好，誰做了什麼就一目了然。", "博士，下次出門前先看一下門口的紙條吧。"], ["上流社會的派對……稱謂錯一個字就很顯眼了。", "四句話裡，只有一句把「家」和「舍」用反了。", "想冒充上流人士，至少先把「家大舍小」背熟。"], ["博士，你又忘了密碼……我早就提醒過你了。", "別把「杏林」和「杏壇」搞混，一個是醫界，一個是教育界。", "分不清壽幛和輓聯，比忘記密碼更危險。"], ["怪盜也懂柬帖用語……還真是個怪人。", "時辰從子時 23 點開始算，每個時辰兩小時。", "他每次都留下預告，大概是希望有人看得懂吧。"], ["連一千年前的信都要推理……江戶川同學，加油吧。", "先找寫信人的自稱，再找「令」字指的是誰。", "你看，就算是古人，也知道晚回信要道歉。"]], "sera": [["有趣！冒名信件的案子，我世良真純接下了！", "看看兩封信開頭的位置，和信末那兩個字。", "偵探的直覺加上書信格式，完美破案！"], ["少年偵探團的委託？我最喜歡了！", "先找「膝下」和「道鑒」，剩下兩封就簡單了！", "偵探團的信件配對大成功！"], ["失蹤的發明？讓我來找出真相！", "便條上寫著「拿走」的那一張，就是關鍵！", "真相大白！原來是借走了啊。"], ["派對裡的冒牌貨？這種推理我最拿手了！", "注意誰在介紹自己的家人，用字對不對。", "截拳道還沒出手，推理就先把他打倒了！"], ["解密碼？聽起來好刺激！", "四塊匾額依序是醫院、學校、飯店、新居，一個一個找！", "密碼 1324，保險箱打開啦！"], ["基德的預告函！我早就想跟他交手了！", "先解出「午時」的時間，再看「假」字！", "下次一定要親手抓住基德！"], ["古代的信件也藏著線索！我要看看！", "「比來」是近來，「不遑」是沒空，把詞換成白話再讀一次！", "文言書信也難不倒我！"]], "kid": [["冒充別人可是我的專長……不過寫信這麼粗心，可不是我的作風。", "真正的偽裝要連細節都一樣，乙信的結尾露餡了。", "冒名要像魔術一樣不留破綻，這位小姐還差得遠呢。"], ["信件失去了名字？讓我用魔術找回它們的主人吧。", "每一句問候語都是一張牌，翻開就知道是寫給誰。", "魔術結束，四封信都回到正確的人手中了。"], ["有人比我先一步取走了寶物？真有意思。", "真正的小偷不會留名字，更不會說明天歸還。", "借東西還會留便條，真是個有禮貌的「怪盜」呢。"], ["混進派對的冒牌貨？我可是專業的……他太不專業了。", "偽裝成別人，連稱謂都要模仿得一模一樣。", "連「舍弟」都說錯，這種偽裝我給零分。"], ["保險箱？那可是我的專長。", "密碼不在鎖上，而在匾額的題辭裡。", "這次就不偷了，把設計圖還給博士吧。"], ["咳……這張預告函，寫得還不錯吧？", "我選在「午時」登場，地點是「借」來的美術館。", "各位，柬帖用語都看懂了嗎？那我們下次見。"], ["古書裡夾著的信……就像一件千年的寶物。", "這封信的主角是一塊石月屏，司馬光非常喜歡它。", "這塊石月屏，連我都想去看一眼呢。"]]};
+const rl=(cid,k)=>{ const r=role(); const a=r&&RL[r.id]; return a?a[cid-1][k]:''; };
 const meBadge=()=>{ const r=role(); return r?AV(r.id,'me'):''; };
 
 const totalQ=c=>c.qs.length+c.fin.steps.length;
@@ -483,7 +488,7 @@ function board(){
   hud(); show('vBoard');
 }
 
-function say(face,who,text){ $('pFace').textContent=face; $('pSay').innerHTML=`<b>${esc(who)}</b>：${esc(text)}`; }
+function say(face,who,text){ if(face==='@me'&&role()){ $('pFace').innerHTML=AV(role().id,'pav'); } else $('pFace').textContent=face; $('pSay').innerHTML=`<b>${esc(who)}</b>：${esc(text)}`; }
 function bar(){ const c=cur.c; const done=cur.solved+(cur.stage==='fin'?cur.step:0); $('pBar').style.width=Math.round(done/totalQ(c)*100)+'%'; }
 function evRow(){ return cur.evs.length?`<div class="evs">${I('lens')}<b>已取得證物</b>${cur.evs.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''; }
 
@@ -493,10 +498,11 @@ function openCase(id){
   cur={c,stage:'scene',sc:0,queue:shuffle(c.qs.map((q,i)=>({i,retry:false}))),solved:0,hints:has('conan')?3:2,first:0,shield:false,missed:new Set(),step:0,finFirst:0,evs:[]};
   $('pBar').style.width='0%'; show('vPlay'); scene();
 }
+function scenesOf(c){ const r=role(), j=rl(c.id,0); const s=c.scenes.slice(); if(r&&j) s.splice(Math.min(2,s.length-1),0,['@me',r.name+'（你）',j]); return s; }
 function scene(){
-  const c=cur.c, s=c.scenes[cur.sc], last=cur.sc>=c.scenes.length-1;
+  const c=cur.c, SC=scenesOf(c), s=SC[cur.sc], last=cur.sc>=SC.length-1;
   say(s[0],s[1],s[2]);
-  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${c.id===7?'最終案件':'案件 '+c.id}・案發經過</span><span>${cur.sc+1}／${c.scenes.length}</span></div>
+  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${c.id===7?'最終案件':'案件 '+c.id}・案發經過</span><span>${cur.sc+1}／${SC.length}</span></div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(c.title)}</h2>
    <p class="line"><b>${esc(s[1])}</b>${esc(s[2])}</p></div></div>
    <div class="tools"><button class="main" id="bSc" type="button">${last?'查看線索卡':'繼續'}</button>${cur.sc>0?'<button class="tool" id="bScBack" type="button">上一句</button>':''}<button class="tool" id="bBack" type="button">回案件看板</button></div>`;
@@ -576,6 +582,7 @@ function finIntro(){
   $('pCard').innerHTML=`<div class="fin">${I('lens')}推理時間：所有證物都到齊了</div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(c.title)}</h2>
    <p class="line">運用剛剛蒐集到的證物，一步一步推理出真相。推理題第一次就答對 +150 分。</p></div></div>
+   ${rl(c.id,1)?`<div class="rhint">${AV(role().id,'avs')}<div><b>${esc(role().name)}的提示</b>${esc(rl(c.id,1))}</div></div>`:''}
    ${evRow()}
    <div class="tools"><button class="main" id="bF" type="button">開始推理</button></div>`;
   $('bF').onclick=finStep;
@@ -640,6 +647,7 @@ function closeCase(){
   $('pCard').innerHTML=`<div class="fin">${I('lens')}案件 ${c.id===7?'最終':c.id}・真相大白</div>
    <div class="scene"><div class="big">${I(c.ic)}</div><div><h2 style="font-size:clamp(30px,4vw,44px)">「${esc(c.title)}」結案！</h2><span class="stamp" style="position:static;display:inline-block;margin-top:6px">結案</span></div></div>
    <div class="end">${esc(c.fin.end)}</div>
+   ${rl(c.id,2)?`<div class="rhint">${AV(role().id,'avs')}<div><b>${esc(role().name)}</b>${esc(rl(c.id,2))}</div></div>`:''}
    <p>第一次就答對 ${cur.first+cur.finFirst}／${totalQ(c)}</p><p id="saveMsg" style="font-weight:700"></p>
    ${cur.missed.size?`<div class="weak"><b>需要再複習：</b><ul>${[...cur.missed].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'<p>全部一次就破解，太厲害了！</p>'}
    <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button><button class="tool" id="bResave" type="button">再存一次</button></div>`;
