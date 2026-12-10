@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>應用文事件簿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a quiz game for 15-year-olds, lively but readable
+   IDEA a detective agency desk: manila case folders, evidence cards, red case-closed stamps
+   PICTURE the case board of seven folders; inside a case, the evidence document under a magnifier frame
+   COLOUR cobalt blue field (dominant), manila paper (support), stamp red (accent), ink black
+   TYPE Noto Serif TC 900 for case titles, Noto Sans TC for text
+   LAYOUT top bar with clock and score; board grid of folders; play view = dialogue strip + question card; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#1f4fbf,#0e1f4d);--desk:light-dark(#2a5fd6,#14296a);--paper:light-dark(#fbf3dc,#2b2a26);--paper2:light-dark(#f1e2b6,#3a372f);--ink:light-dark(#1b1a17,#f3ecd8);--soft:light-dark(#5b5548,#c9bfa5);--red:light-dark(#d7263d,#ff5a6e);--ok:light-dark(#1d7a46,#5fd393);--line:light-dark(#d9c99a,#4b473c);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(4vw,16px);background:var(--desk);color:var(--on);position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.top h1{font-size:22px;color:var(--on);display:flex;align-items:center;gap:10px}
+.lens{width:30px;height:30px;flex:none}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{color:#ffd84d}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
+</style>
+<header class="top">
+  <h1><svg class="lens" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3"/><path d="M20 20l8 8" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/></svg>應用文事件簿</h1>
+  <div class="stats">
+    <span class="chip">偵探 <b id="sName">—</b></span>
+    <span class="chip">時間 <b id="sTime">00:00</b> / 30:00</span>
+    <span class="chip">分數 <b id="sScore">0</b></span>
+    <span class="chip">連擊 <b id="sCombo">0</b></span>
+  </div>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;color:var(--on)}
+.intro h2{font-size:clamp(34px,6vw,52px);color:var(--on)}
+.intro p{font-size:17px;max-width:34em;color:#e9efff}
+.sign{background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.sign label{font-weight:700;display:block;margin-bottom:6px}
+.sign input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--paper2);color:var(--ink)}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:18px;width:100%;margin-top:14px}
+.rules{margin:12px 0 0;padding-left:1.2em;font-size:15px;color:var(--soft)}
+@media(max-width:760px){.intro{grid-template-columns:1fr}}
+</style>
+<main>
+<section class="view on" id="vStart">
+  <div class="intro">
+    <div>
+      <h2>米花町的七封怪信</h2>
+      <p>毛利偵探事務所一口氣收到七件委託：寫錯的家書、送不出去的信、派對上的失禮稱呼、掛錯的匾額、看不懂的請柬……還有灰原帶來的一封古人書信。柯南需要你的應用文知識，一件一件找出真相。</p>
+      <svg viewBox="0 0 420 190" width="100%" style="max-width:460px;display:block" aria-hidden="true">
+        <g transform="rotate(-4 120 100)"><rect x="20" y="40" width="200" height="130" rx="8" fill="#f1e2b6"/><rect x="20" y="28" width="80" height="22" rx="6" fill="#f1e2b6"/><rect x="36" y="64" width="150" height="8" rx="4" fill="#c9b27a"/><rect x="36" y="82" width="120" height="8" rx="4" fill="#c9b27a"/><rect x="36" y="100" width="160" height="8" rx="4" fill="#c9b27a"/></g>
+        <g transform="rotate(5 300 100)"><rect x="200" y="30" width="190" height="140" rx="8" fill="#fbf3dc"/><path d="M200 34l95 70 95-70" fill="none" stroke="#d9c99a" stroke-width="4"/><rect x="340" y="44" width="34" height="40" rx="3" fill="none" stroke="#d7263d" stroke-width="3" stroke-dasharray="5 4"/></g>
+        <g transform="rotate(-12 150 120)"><rect x="96" y="104" width="120" height="44" rx="8" fill="none" stroke="#d7263d" stroke-width="5"/><text x="156" y="137" text-anchor="middle" font-size="26" font-weight="900" fill="#d7263d" font-family="Noto Serif TC,serif">結案</text></g>
+        <circle cx="330" cy="150" r="30" fill="rgba(255,255,255,.3)" stroke="#1b1a17" stroke-width="7"/><path d="M352 172l26 22" stroke="#1b1a17" stroke-width="10" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <form class="sign" id="fSign">
+      <label for="iCls">班級</label>
+      <input id="iCls" maxlength="6" placeholder="例：904" autocomplete="off" inputmode="numeric" required style="margin-bottom:12px">
+      <label for="iName">偵探登記（座號＋姓名）</label>
+      <input id="iName" maxlength="16" placeholder="例：15號 王小明" autocomplete="off" required>
+      <button class="go" type="submit" id="bGo">進入偵探事務所</button>
+      <ul class="rules">
+        <li>七個案件，約 30 分鐘。每案三階段：讀線索卡→調查蒐證→推理時間揭開真相。</li>
+        <li>第一次就答對 +100 分，連擊再加分；推理題一次答對 +150。答錯會看到解析，調查題會回到隊伍最後，答對才算數。</li>
+        <li>每個案件有 2 次「博士的道具」，可刪掉兩個錯誤選項。</li>
+        <li>全部結案後成績會登上「偵探排行榜」。</li>
+      </ul>
+    </form>
+  </div>
+</section>
+
+<style>
+.boardHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 16px;color:var(--on);margin-bottom:16px}
+.boardHead h2{font-size:clamp(28px,4vw,40px);color:var(--on)}
+.boardHead p{margin:0;color:#e9efff}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 18px}
+.folder{position:relative;text-align:left;background:var(--paper2);color:var(--ink);border-radius:4px 14px 14px 14px;padding:22px 18px 16px;box-shadow:0 8px 0 rgba(0,0,0,.2);min-height:170px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.folder::before{content:"";position:absolute;left:0;top:-14px;width:42%;height:16px;background:var(--paper2);border-radius:8px 8px 0 0}
+.folder:hover:not(:disabled){transform:translateY(-3px) rotate(-.6deg)}
+.folder:disabled{opacity:.55;cursor:not-allowed}
+.folder .no{font-weight:700;color:var(--red);font-size:14px}
+.folder h3{font-size:21px}
+.folder .sub{font-size:14px;color:var(--soft)}
+.folder .bar{height:8px;background:var(--line);border-radius:9px;margin-top:auto;overflow:hidden}
+.folder .bar i{display:block;height:100%;background:var(--ok);width:0}
+.stamp{position:absolute;right:12px;top:16px;transform:rotate(-14deg);border:3px solid var(--red);color:var(--red);font:900 20px "Noto Serif TC",serif;padding:2px 10px;border-radius:6px;background:color-mix(in srgb,var(--paper2) 70%,transparent)}
+.boardFoot{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.ghost{background:rgba(255,255,255,.16);color:var(--on);font-weight:700}
+</style>
+<section class="view" id="vBoard">
+  <div class="boardHead">
+    <h2>案件看板</h2>
+    <p id="boardTip">從任一個案件開始。前六案結案後，最終案件才會解鎖。</p>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="boardFoot">
+    <button class="ghost" id="bReport" type="button">查看結案報告</button>
+    <button class="ghost" id="bRank" type="button">偵探排行榜</button>
+    <button class="ghost" id="bReset" type="button">重新開始（清除紀錄）</button>
+  </div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.who{display:flex;gap:12px;align-items:flex-start;color:var(--on)}
+.face{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;background:var(--paper);color:var(--bg);border:3px solid #fff}
+.bubble{background:#fff;color:#1b1a17;border-radius:4px 16px 16px 16px;padding:10px 14px;max-width:62em}
+.bubble b{color:#1f4fbf}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.cardTop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;color:var(--soft);font-size:14px;margin-bottom:8px}
+.cardTop .tag{color:var(--red);font-weight:700}
+.q{font-size:clamp(19px,2.4vw,23px);font-weight:700;margin:0 0 14px}
+.doc{background:var(--paper2);border:2px dashed var(--line);border-radius:10px;padding:12px 16px;margin:0 0 14px;white-space:pre-wrap;font-family:"Noto Serif TC",serif;font-size:17px;line-height:1.8}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{text-align:left;background:#fff;color:#1b1a17;border:2px solid var(--line);font-size:17px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+:root[data-theme=dark] .opt{background:#1f1e1b;color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .opt{background:#1f1e1b;color:var(--ink)}}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:#fff;font-weight:700;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--bg)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--paper))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--paper))}
+.opt.gone{opacity:.25;text-decoration:line-through}
+.opt.seg{font-family:"Noto Serif TC",serif}
+.seq{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:10px;margin-bottom:10px}
+.seq span{background:var(--bg);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700}
+.seq em{color:var(--soft);font-style:normal;align-self:center}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tool{background:var(--paper2);color:var(--ink);border:2px solid var(--line);font-weight:700}
+.main{background:var(--bg);color:#fff;font-weight:700}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;display:none}
+.fb.on{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--paper));border:2px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--red) 12%,var(--paper));border:2px solid var(--red)}
+.fb h4{margin:0 0 4px;font-size:18px}
+.mt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.mt .col{display:grid;gap:8px;align-content:start}
+.mt .opt.sel{border-color:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 35%,transparent)}
+.pair{font-size:14px;font-weight:700;color:var(--bg);margin-left:auto;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:#7a3b16;color:#fde7a9;border-radius:8px;padding:12px 6px;text-align:center;font:900 19px "Noto Serif TC",serif;border:3px solid #4d240c;position:relative;min-height:72px}
+.tile small{position:absolute;left:6px;top:2px;font:700 13px "Noto Sans TC",sans-serif;color:#fff}
+.tile.used{opacity:.4}
+.slots{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.slot{background:var(--paper2);border:2px dashed var(--line);border-radius:10px;padding:6px 12px;min-width:7.5em}
+.slot b{display:block;font:900 24px "Noto Serif TC",serif;color:var(--red);min-height:30px}
+.fin{background:#1b1a17;color:#fbf3dc;border-radius:12px;padding:10px 16px;margin-bottom:12px;font-weight:700}
+.end{border-left:6px solid var(--ok);background:var(--paper2);border-radius:10px;padding:12px 16px;margin:10px 0}
+@media(max-width:600px){.mt{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 16px}
+.clue{background:var(--paper2);border-radius:10px;padding:12px 14px;border-left:6px solid var(--red)}
+.clue h4{margin:0 0 4px;font-size:16px}
+.clue p{margin:0;font-size:15px}
+.prog{height:10px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:#ffd84d;width:0;transition:width .3s}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.who .face{width:42px;height:42px;font-size:18px}}
+</style>
+<section class="view" id="vPlay">
+  <div class="play">
+    <div class="prog"><i id="pBar"></i></div>
+    <div class="who"><div class="face" id="pFace">柯</div><div class="bubble" id="pSay"></div></div>
+    <div class="card" id="pCard"></div>
+  </div>
+</section>
+
+<style>
+.rep{background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.repHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;border-bottom:3px double var(--line);padding-bottom:12px;margin-bottom:14px}
+.repHead h2{font-size:clamp(28px,4vw,40px)}
+.rank{font:900 clamp(26px,4vw,36px) "Noto Serif TC",serif;color:var(--red);border:4px solid var(--red);border-radius:8px;padding:2px 14px;transform:rotate(-4deg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:16px}
+.fig{background:var(--paper2);border-radius:10px;padding:10px 14px}
+.fig b{display:block;font:900 clamp(24px,3vw,32px) "Noto Serif TC",serif}
+.rows{display:grid;gap:8px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:minmax(7em,12em) minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.row .b{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--bg)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weak{background:var(--paper2);border-radius:10px;padding:12px 16px}
+.weak ul{margin:6px 0 0;padding-left:1.2em}
+#copyMsg{color:var(--ok);font-weight:700;margin-left:8px}
+</style>
+<section class="view" id="vReport">
+  <div class="rep" id="rep"></div>
+</section>
+
+<style>
+.lb{width:100%;border-collapse:collapse;font-size:16px}
+.lb th,.lb td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.lb td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb tr.me td{background:color-mix(in srgb,#ffd84d 30%,var(--paper))}
+.medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--line);font-weight:700}
+.lb tr:nth-child(1) .medal{background:#f2c230}.lb tr:nth-child(2) .medal{background:#c9ced6}.lb tr:nth-child(3) .medal{background:#d99a5b}
+.paste{width:100%;min-height:120px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--paper2);color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section class="view" id="vRank">
+  <div class="rep">
+    <div class="repHead"><div><p style="margin:0;color:var(--soft)">成績即時存進 Google 試算表</p><h2>偵探排行榜</h2></div><button class="tool" id="bRankBack" type="button">回案件看板</button></div>
+    <div class="tools" style="margin:0 0 12px"><button class="tool" id="fMine" type="button">我的班級</button><button class="tool" id="fAll" type="button">全部班級</button><button class="main" id="bRefresh" type="button">重新整理</button></div>
+    <div id="lbState" class="note">正在連線排行榜……</div>
+    <div class="scroll"><table class="lb" id="lb"></table></div>
+    <details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">老師專用：貼上學生的結案報告，產生排行榜</summary>
+      <p class="note">學生無法登入時使用。把學生複製的結案報告（可一次貼很多份）貼在下面，按「排名」。</p>
+      <textarea class="paste" id="iPaste" placeholder="貼上結案報告……"></textarea>
+      <div class="tools"><button class="main" id="bParse" type="button">排名</button></div>
+      <div class="scroll"><table class="lb" id="lb2"></table></div>
+    </details>
+  </div>
+</section>
+<p style="color:#e9efff;font-size:13px;text-align:center;margin-top:28px">本遊戲為國文課自編教材，案件故事為原創情節，人物名稱借用自《名偵探柯南》。</p>
+</main>
+
+<script>
+{
+const CASES = [
+ {id:1,title:'兩封家書之謎',sub:'書信結構與書寫格式',face:'蘭',who:'毛利蘭',
+  say:'柯南，爸爸同時收到兩封署名「蘭」的家書，可是我只寫了一封！我寫信一定照老師教的格式，你幫我找出哪一封是冒名的。',
+  clues:[['開頭四件事','稱謂→提稱語→啟事敬詞→開頭應酬語。稱謂要<b>頂格</b>寫。'],['結尾五件事','結尾應酬語→申悃語→問候語→自稱署名末啟詞→日期。悃（ㄎㄨㄣˇ）＝誠心。'],['抬頭','表尊敬。平抬＝換行頂格；挪抬＝原行空一格。口訣：抬兄不抬我（吾　兄）。'],['側書','縮小偏右表謙卑：長輩不側（家父）、只側「敝」字、只側稱呼不側名字。']],
+  qs:[
+   {t:'o',k:'書信開頭順序',q:'先複習蘭的寫法：把傳統書信「開頭」依序排好。',items:['稱謂','提稱語','啟事敬詞','開頭應酬語'],e:'開頭依序是稱謂（父親大人）→提稱語（膝下）→啟事敬詞（敬稟者）→開頭應酬語（寒暄）。'},
+   {t:'o',k:'書信結尾順序',q:'把傳統書信「結尾」依序排好。',items:['結尾應酬語','申悃語','問候語','自稱・署名・末啟詞','日期'],e:'結尾依序是結尾應酬語→申悃語（謹此奉稟）→問候語（敬請　福安）→自稱署名末啟詞（女　蘭　叩上）→日期。'},
+   {t:'c',k:'頂格',q:'信紙上的稱謂「父親大人」應寫在哪裡？',o:['第一行第一格（頂格）','第一行空兩格','信紙正中央','最後一行'],a:0,e:'稱謂寫在第一行第一格，叫頂格，表示尊敬。空兩格是常見錯誤。'},
+   {t:'c',k:'問候語',q:'「敬請　福安」的「福安」應該怎麼寫？',o:['接在「敬請」後面','換行頂格','縮小偏右','空兩格'],a:1,e:'問候語後半（福安、教安、時祺）要換行頂格，表示尊敬。'},
+   {t:'c',k:'側書',q:'下列「側書」（縮小偏右）的做法，何者正確？',o:['提到「家父」時縮小偏右','「舍弟小明」只側「舍弟」','「敝校」兩個字都側','自稱「女」不必側書'],a:1,e:'只側稱呼不側名字；長輩（家父）不側；「敝校」只側「敝」；自稱要側書。'},
+   {t:'c',k:'末啟詞',q:'女兒寫信給父親，信末自稱署名末啟詞應寫？',o:['女　蘭　叩上','蘭　敬啟','女　蘭　手書','蘭　謹緘'],a:0,e:'寫給父母用「叩上」「敬稟」；「敬啟」是平輩用，「手書」是長輩給晚輩，「謹緘」寫在信封上。'}
+  ],
+  fin:{face:'柯',who:'柯南',say:'證據都齊了。把兩封信放在一起比對吧！',
+   doc:'【甲信】\n父親大人膝下：\n　　敬稟者：自叩別　慈顏，已逾一月。女在大阪一切平安，請勿掛念。天氣轉涼，敬祈珍重　福體。謹此奉稟　敬請\n福安\n　　　　　　　　　女　蘭　叩上　十月三日\n\n【乙信】\n　　父親大人膝下：\n　　我在大阪一切平安，爸爸要少喝點酒喔。敬請福安\n　　　　　　　　　蘭　敬啟　十月三日',
+   steps:[
+    {t:'c',q:'哪一封是冒名寫的假信？',o:['甲信','乙信','兩封都是真的','兩封都是假的'],a:1,e:'甲信格式完整正確；乙信錯誤百出，不是照格式寫信的蘭寫的。'},
+    {t:'c',q:'乙信露出了哪些破綻？',o:['稱謂空兩格、「福安」沒有換行頂格、給父親卻用「敬啟」','用了「膝下」、寫了日期','稱謂頂格、用了「叩上」','沒有寫「敬稟者」，現代書信不能省略'],a:0,e:'稱謂要頂格；問候語後半要換行頂格；「敬啟」是平輩的末啟詞，寫給父親要用「叩上」。'},
+    {t:'c',q:'三位嫌疑人的證詞如下，誰最可能是寫乙信的人？',doc:'園子：「我寫信給誰都用『敬啟』結尾，很方便吧！」\n和葉：「平輩寫信才用敬啟，寫給長輩要用謹上或叩上啦。」\n世良：「我從來不寫紙本信，都用手機傳訊息。」',o:['園子','和葉','世良','小五郎自己'],a:0,e:'乙信用「敬啟」寫給長輩，符合園子「寫給誰都用敬啟」的習慣。'}],
+   end:'園子吐舌頭承認：「我只是想提醒大叔少喝點酒嘛！」柯南：「就算是好意，寫給長輩也要用對末啟詞喔。」'}},
+
+ {id:2,title:'淋濕的四封信',sub:'書信用語簡表',face:'光',who:'光彥',
+  say:'糟了！少年偵探團寫的四封信被雨淋濕，信封上的名字全糊掉了，只剩信紙開頭和結尾看得清楚。要怎麼知道每封該寄給誰？',
+  clues:[['提稱語','父母：膝下｜長輩：尊鑒、鈞鑒｜師長：道鑒｜平輩：臺鑒、大鑒｜晚輩：知悉、如晤'],['問候語','父母：敬請　福安｜長輩：恭請　崇安｜師長：敬請　教安｜平輩：順頌　時祺｜晚輩：即問　近好'],['末啟詞','父母：叩上｜長輩、師長：謹上、敬上｜平輩：謹啟、敬啟｜晚輩：示、字、手書'],['啟封詞（信封）','父母：安啟｜長輩：鈞啟｜師長：道啟｜平輩：臺啟｜晚輩：啟。<b>敬啟不能當啟封詞！</b>']],
+  qs:[
+   {t:'c',k:'提稱語',q:'寫信給小林老師，提稱語應用？',o:['膝下','道鑒','臺鑒','如晤'],a:1,e:'寫給師長用「道鑒」（道：學問道德）。膝下給父母，臺鑒給平輩，如晤給晚輩。'},
+   {t:'c',k:'提稱語',q:'阿笠博士回信給元太（晚輩），提稱語可用？',o:['尊前','惠鑒','知悉','鈞鑒'],a:2,e:'給晚輩用「知之、知悉、如晤」。尊前、鈞鑒給長輩，惠鑒給平輩。'},
+   {t:'c',k:'問候語',q:'寫給同學（平輩），問候語應用？',o:['敬請　福安','恭請　崇安','順頌　時祺','即問　近好'],a:2,e:'平輩：敬請　臺安、順頌　時祺。福安給父母，崇安給長輩，近好給晚輩。'},
+   {t:'c',k:'啟事敬詞',q:'「逕啟者」是什麼意思？',o:['恭敬地報告','不寒暄、直接說事','請您看信','請您原諒'],a:1,e:'逕啟者：省略寒暄、直接進入正題時用。'},
+   {t:'c',k:'啟封詞',q:'下列哪一個「不可以」寫在信封上當啟封詞？',o:['安啟','道啟','敬啟','臺啟'],a:2,e:'「敬啟」是叫收信人恭敬地打開，很失禮，不能當啟封詞（106 會考）。它可以當平輩信末的末啟詞。'},
+   {t:'c',k:'問候語口訣',q:'口訣「請配安、頌配祺」：「順頌」後面應接？',o:['福安','時祺','教安','崇安'],a:1,e:'用「頌」配「祺」；用「請」配「安」。祺（ㄑㄧˊ）＝吉祥。'}
+  ],
+  fin:{face:'柯',who:'柯南',say:'提稱語和問候語就是收件人的指紋。一封一封比對吧！',
+   steps:[
+    {t:'m',q:'先點左邊的信，再點右邊的收件人，把四封信配對好。',left:['信①「……膝下」「敬請　福安」','信②「……道鑒」「敬請　教安」','信③「……臺鑒」「順頌　時祺」','信④「……尊鑒」「恭請　崇安」'],right:['步美的爸媽','小林老師','轉學的同學','阿笠博士'],ans:[0,1,2,3],e:'膝下、福安→父母；道鑒、教安→師長；臺鑒、時祺→平輩；尊鑒、崇安→長輩。'},
+    {t:'c',q:'重新寫信封時，寄給小林老師的信封中欄應寫？',o:['小林澄子　老師　敬啟','小林澄子　老師　道啟','小林澄子　老師　安啟','小林澄子　老師　臺啟'],a:1,e:'師長用「道啟」；「敬啟」不能當啟封詞；安啟給父母，臺啟給平輩。'}],
+   end:'四封信都順利寄出。小林老師回信稱讚：「你們的書信格式比大人還標準！」'}},
+
+ {id:3,title:'博士的發明不見了',sub:'信封・明信片・便條・電子郵件',face:'博',who:'阿笠博士',
+  say:'我的新發明「伸縮吊帶」不見了！門口留了三張便條，信箱裡還有一封被郵差退回的信……柯南，拜託你了！',
+  clues:[['直式信封','右欄：收信人地址｜中欄：收信人姓名＋稱呼＋啟封詞（最高、最大）｜左欄：寄信人地址＋姓＋緘封詞｜郵票：<b>左上角</b>'],['橫式信封','寄信人在左上，收信人在中間偏右下，郵票貼<b>右上角</b>。'],['中欄稱呼','是<b>郵差的口吻</b>：只用先生、小姐、女士或職稱，不用爸爸、吾兄、好朋友。'],['明信片與便條','明信片沒封套：用「收」「寄」。便條：稱謂→正文→署名（末啟詞可略）→日期時間，省略應酬語，機密事不用便條。']],
+  qs:[
+   {t:'s',k:'直式信封',q:'蘭寄給爸爸的直式信封，哪一處寫錯了？',o:['右欄：東京都米花町五丁目○號','中欄：毛利小五郎　爸爸　安啟','左欄：杯戶町○號　毛利謹緘','郵票：貼在左上角'],a:1,e:'中欄稱呼是郵差的口吻，要寫「毛利小五郎　先生　安啟」，不能寫「爸爸」。'},
+   {t:'s',k:'橫式信封',q:'寄給小林老師的橫式信封，哪一處寫錯了？',o:['寄信人：寫在左上角','收信人：寫在中間偏右下','郵票：貼在左上角','收信人：小林澄子　老師　道啟'],a:2,e:'橫式信封的郵票貼在右上角；直式信封才貼左上角。'},
+   {t:'c',k:'明信片',q:'柯南寄明信片給蘭，收件人寫法何者正確？',o:['毛利蘭　小姐　收','毛利蘭　姐姐　收','毛利蘭　小姐　安啟','毛利蘭　小姐　敬啟'],a:0,e:'明信片沒有封套，用「收」「寄」；稱呼用郵差口吻「小姐」。'},
+   {t:'c',k:'緘封詞',q:'寫給長輩的信，寄信人的緘封詞用？',o:['謹緘','寄','收','啟'],a:0,e:'緘（ㄐㄧㄢ）＝封口。給親長用「謹緘」，平輩用「緘」。'},
+   {t:'c',k:'便條',q:'便條通常會「省略」哪一項？',o:['稱謂','正文','日期時間','開頭應酬語'],a:3,e:'便條省略提稱語、啟事敬詞、應酬語、申悃語，但稱謂、正文、署名、日期時間要有。'},
+   {t:'c',k:'電子郵件',q:'電子郵件和傳統書信最大的不同是？',o:['要寫稱謂','要有「主旨」','要寫日期','要寫問候語'],a:1,e:'電子郵件要有簡明、能概括全文的主旨；一信一主題，有附件要提醒。'}
+  ],
+  fin:{face:'柯',who:'柯南',say:'便條上寫著每個人來的時間和做的事。按照時間順序讀一遍，答案就出來了。',
+   doc:'便條一：博士：來訪未遇。上次借的足球已經放在門口，謝謝！　元太留　下午三時\n便條二：博士：昨天說好要借我的伸縮吊帶，我先拿走了，明天就還您。　光彥留　下午四時\n便條三：博士：您不在家，我先回去了，明天再來。　步美留　下午五時',
+   steps:[
+    {t:'c',q:'伸縮吊帶是被誰拿走的？',o:['元太','光彥','步美','小偷'],a:1,e:'便條二寫明「我先拿走了，明天就還您」，是光彥借走的。'},
+    {t:'c',q:'關於三張便條，下列何者正確？',o:['元太是來借足球的','最後一個來訪的是步美','三張都沒有問候語，格式錯誤','便條適合用來寫重要機密'],a:1,e:'步美下午五時最晚來。元太是來「還」足球；便條本可省略問候語；機密事不用便條。'},
+    {t:'c',q:'被退回的信，信封中欄寫著「阿笠博士　好朋友　臺啟」。郵差為什麼覺得奇怪？',o:['「好朋友」是私人稱呼，中欄應寫「先生」','「臺啟」只能用在明信片','中欄應該寫寄信人的名字','少了「敬啟」二字'],a:0,e:'中欄稱呼是郵差的口吻，只用先生、小姐或職稱。'}],
+   end:'光彥抓抓頭：「我有留便條啊！」博士這才想起，自己根本沒看門口的紙條。'}},
+
+ {id:4,title:'冒牌貴賓',sub:'稱謂與謙敬詞',face:'園',who:'鈴木園子',
+  say:'聽說今天的派對混進了一個冒充「京極家親戚」的人！真正的上流人士講話一定稱謂得體，冒牌貨一開口就會露餡。',
+  clues:[['口訣：家大舍小令外人','稱自己家中比自己大的用「家」（家父、家兄），比自己小的用「舍」（舍弟、舍妹），稱別人家的人用「令」。'],['並稱','對方父子：賢喬梓｜兄弟：賢昆仲｜夫婦：賢伉儷；自己：愚父子、愚兄弟、愚夫婦（×敝伉儷）'],['已故與住處','已故尊長：先父（先考）、先母（先妣）｜住處：寒舍（自己）、府上／貴府（對方）'],['謙詞 vs 敬詞','謙詞用在自己：拙作、淺見、寒舍、薄酌｜敬詞用在對方：大作、高見、光臨、蒞臨、令嬡。承讓：贏家對輸家說。']],
+  qs:[
+   {t:'c',k:'稱謂',q:'問候對方的父親，應該說？',o:['家父','令尊','先父','尊夫'],a:1,e:'稱別人的父親用「令尊」；「家父」是稱自己的父親。'},
+   {t:'c',k:'稱謂',q:'向客人介紹自己的弟弟，應該說？',o:['家弟','令弟','舍弟','賢弟'],a:2,e:'比自己小的用「舍」：舍弟、舍妹。「家弟」是常見錯誤（110 會考）。'},
+   {t:'c',k:'並稱',q:'稱讚來賓「父子倆」，應稱對方為？',o:['賢昆仲','賢伉儷','賢喬梓','愚父子'],a:2,e:'喬木高、梓（ㄗˇ）木低，比喻父子（115 會考）。賢昆仲是兄弟。'},
+   {t:'c',k:'並稱',q:'園子的爸媽向客人謙稱自己夫妻倆，應說？',o:['敝伉儷','賢伉儷','愚夫婦','令夫婦'],a:2,e:'「伉儷」只能尊稱別人；謙稱自己夫妻用「愚夫婦」（109 會考）。'},
+   {t:'c',k:'已故尊長',q:'提到「已經過世的父親」，應稱？',o:['家父','先父','令尊','亡父親'],a:1,e:'「先」用於已故的尊長：先父（先嚴、先考）。活著的父親稱家父（107 會考）。'},
+   {t:'c',k:'謙敬詞',q:'網球比賽結束，「承讓」這句話應由誰說？',o:['輸的一方','贏的一方','裁判','觀眾'],a:1,e:'「承讓」是勝方對敗方的謙詞（113 會考）。'}
+  ],
+  fin:{face:'柯',who:'柯南',say:'四位客人說的話我都錄下來了。仔細聽，誰的稱謂露出了破綻？',
+   doc:'白先生（對園子的媽媽）：「夫人，令嬡今天真漂亮。」\n黑先生：「家父今天身體不適，託我向您問好。」\n灰先生：「這是家弟，他也很仰慕鈴木家。」\n赤小姐（對一對兄弟）：「歡迎賢昆仲，久仰兩位大名。」',
+   steps:[
+    {t:'c',q:'誰是冒牌貴賓？',o:['白先生','黑先生','灰先生','赤小姐'],a:2,e:'介紹自己的弟弟要說「舍弟」，「家弟」是錯的。其他三人的稱謂都正確：令嬡＝對方女兒，家父＝自己父親，賢昆仲＝對方兄弟。'},
+    {t:'c',q:'灰先生那句話應該怎麼改？',o:['這是令弟','這是舍弟','這是家兄','這是賢弟'],a:1,e:'對外稱自己的弟弟用「舍弟」（家大舍小）。'},
+    {t:'c',q:'後來赤小姐稱白先生和身旁的年輕人為「賢喬梓」。他們是什麼關係？',o:['兄弟','夫妻','父子','師生'],a:2,e:'賢喬梓＝對方父子。'}],
+   end:'灰先生被京極真當場識破，原來是混進來想偷鈴木家寶石的小偷。園子：「一句『家弟』就露餡了！」'}},
+
+ {id:5,title:'保險箱的四位密碼',sub:'題辭',face:'博',who:'阿笠博士',
+  say:'我把發明設計圖鎖進保險箱，卻忘了密碼！只記得密碼跟倉庫裡八塊匾額的編號有關……',
+  clues:[['醫 vs 教','杏林＝醫界（杏林之光、妙手回春）｜杏壇＝教育界（杏壇之光、春風化雨）'],['男壽 vs 女壽','男：南極星輝、樹茂椿庭（椿：代父）｜女：瑤池春永、北堂萱茂（萱：代母）'],['壽 vs 喪','福壽雙全＝祝雙壽｜福壽全歸＝喪事（103 會考）｜駕返瑤池＝女喪'],['其他題辭','作文：妙筆生花｜書法：鐵畫銀鉤｜演講：口若懸河｜搬家：喬遷之喜｜新居：美輪美奐｜商店：生財有道｜飯店：賓至如歸｜當選：眾望所歸｜生女：弄瓦之喜']],
+  qs:[
+   {t:'c',k:'題辭配對',q:'新出醫生的診所開業，匾額應題？',o:['杏壇之光','杏林之光','春風化雨','作育英才'],a:1,e:'杏林＝醫界（董奉種杏的典故）；杏壇＝孔子講學處，指教育界。'},
+   {t:'c',k:'題辭配對',q:'書法比賽冠軍的獎盃，應題？',o:['口若懸河','鐵畫銀鉤','餘音繞梁','百步穿楊'],a:1,e:'鐵畫銀鉤：書法筆畫剛勁又柔美（113 會考）。'},
+   {t:'c',k:'男壽',q:'祝賀男性長輩八十大壽，壽幛應題？',o:['南極星輝','瑤池春永','北堂萱茂','駕鶴西歸'],a:0,e:'南極（壽星）、椿、弧代表男性；瑤池、萱、北堂代表女性；駕鶴西歸是男喪。'},
+   {t:'c',k:'壽 vs 喪',q:'下列哪一則題辭用於「喪事」？',o:['福壽雙全','福壽全歸','松柏長青','椿萱並茂'],a:1,e:'福壽全歸＝高壽而終，用於喪事；福壽雙全、椿萱並茂用於祝雙壽（103 會考）。'},
+   {t:'c',k:'生男生女',q:'朋友生了女兒，賀辭應用？',o:['弄璋之喜','弄瓦之喜','喜獲麟兒','熊夢徵祥'],a:1,e:'弄瓦：瓦是紡錘，指生女；弄璋：璋是玉器，指生男。'},
+   {t:'c',k:'題辭配對',q:'朋友當選議員，賀辭應用？',o:['妙手回春','眾望所歸','美輪美奐','桃李芬芳'],a:1,e:'眾望所歸、造福桑梓（桑梓：故鄉），用於當選（105 會考）。'}
+  ],
+  fin:{face:'博',who:'阿笠博士',say:'我想起來了！保險箱上貼著一張紙條：「密碼＝醫院、學校、飯店、新居 四塊匾額的編號，依序排列。」',
+   steps:[
+    {t:'code',q:'依序點選「醫院、學校、飯店、新居」的匾額，組出四位數密碼。',tiles:['妙手回春','賓至如歸','春風化雨','美輪美奐','口若懸河','鐵畫銀鉤','生財有道','福壽全歸'],slots:['醫院','學校','飯店','新居'],ans:[0,2,1,3],e:'醫院：妙手回春(1)｜學校：春風化雨(3)｜飯店：賓至如歸(2)｜新居：美輪美奐(4)→密碼 1324。'},
+    {t:'c',q:'保險箱打開了！裡面還有一張博士要送給鄰居奶奶八十大壽的壽幛草稿，上面寫著「駕返瑤池」。該怎麼辦？',o:['沒問題，直接送','改成「瑤池春永」','改成「南極星輝」','改成「福壽全歸」'],a:1,e:'駕返瑤池是女性的喪事題辭！祝女壽用「瑤池春永」。南極星輝是男壽，福壽全歸也是喪事。'}],
+   end:'灰原冷冷地說：「幸好江戶川同學發現了，不然博士就要把輓聯送去壽宴了。」'}},
+
+ {id:6,title:'基德的預告函',sub:'柬帖',face:'目',who:'目暮警部',
+  say:'警視廳收到一張寫得像請柬的預告函，署名是怪盜基德！上面的字像密碼一樣，「謹詹」「午時」「假」……到底是什麼時候、在哪裡？',
+  clues:[['柬帖四要素','時間、地點、事由、發帖人具名。受帖人稱謂寫在信封上，不寫在柬帖裡。'],['通用用語','謹詹：選定日期｜假：借｜恕邀：請原諒以帖代邀｜闔第光臨：請全家光臨'],['宴會名稱','桃樽：壽宴｜湯餅：滿月酒｜洗塵、接風：歡迎遠歸｜餞（ㄐㄧㄢˋ）行：送別遠行'],['年齡與時辰','秩（ㄓˋ）＝十年，七秩晉一＝71 歲｜子時 23～1 點起，每時辰兩小時：辰 7～9、巳 9～11、午 11～13']],
+  qs:[
+   {t:'c',k:'柬帖要素',q:'下列哪一項「不是」柬帖必備的內容？',o:['時間','地點','發帖人','受帖人的稱謂'],a:3,e:'必備四要素：時間、地點、事由、發帖人。受帖人的稱謂寫在信封上。'},
+   {t:'c',k:'柬帖用語',q:'「謹詹」的意思是？',o:['恭敬地邀請','選定日期','借用場地','全家光臨'],a:1,e:'詹（ㄓㄢ）：選定。謹詹於○月○日＝恭敬地選定在這一天。'},
+   {t:'c',k:'柬帖用語',q:'「闔第光臨」的意思是？',o:['請全家一起來','請準時到達','請攜帶禮物','請穿正式服裝'],a:0,e:'闔（ㄏㄜˊ）＝全；闔第光臨＝邀請受帖人全家光臨。'},
+   {t:'c',k:'宴會名稱',q:'高木刑警的孩子滿月了，他要辦的是？',o:['桃樽宴','湯餅宴','洗塵宴','餞行宴'],a:1,e:'湯餅宴＝滿月酒；桃樽是壽宴。'},
+   {t:'c',k:'宴會名稱',q:'同事要調職到國外，大家為他舉辦的宴會叫？',o:['洗塵','接風','餞行','桃樽'],a:2,e:'餞行＝送別遠行的人；洗塵、接風＝歡迎遠歸的人。'},
+   {t:'c',k:'婚嫁用語',q:'喜帖上的「于歸」是指？',o:['男子娶妻','女子出嫁','訂婚','證婚'],a:1,e:'于歸＝女子出嫁；文定＝訂婚；執柯＝作媒；福證＝請人證婚。'}
+  ],
+  fin:{face:'目',who:'目暮警部',say:'就是這張預告函！柯南，你看得懂嗎？',
+   doc:'　　謹詹於十月十日（星期六）午時　假米花美術館\n為館主七秩晉一壽辰敬備桃樽　恭候\n光臨\n　　　　　　　　　　　　　怪盜基德　謹訂',
+   steps:[
+    {t:'c',q:'基德會在什麼時間出現？',o:['早上 7～9 點','早上 9～11 點','中午 11～13 點','晚上 7～9 點'],a:2,e:'午時＝11～13 點。'},
+    {t:'c',q:'「假米花美術館」是什麼意思？',o:['一間假的美術館','借用米花美術館的場地','米花美術館放假那天','不是在美術館'],a:1,e:'柬帖中的「假」＝借，假○○舉辦＝借○○場地舉辦。'},
+    {t:'c',q:'這是什麼場合？',o:['館主的 71 歲壽宴','館主的 7 歲生日','館主的滿月酒','館主的喪禮'],a:0,e:'秩＝十年，七秩晉一＝71 歲；桃樽＝壽宴。'}],
+   end:'十月十日中午，警方包圍了米花美術館的壽宴會場。基德的煙霧彈一響……至少這一次，警方準時到了正確的地方。'}},
+
+ {id:7,title:'灰原的古書信',sub:'最終案件：文言書信（114 會考）',face:'灰',who:'灰原哀',
+  say:'博士收藏的古書裡夾著一封信的抄本。會考考過它喔。江戶川同學，你能看出寫信的人是誰、在說什麼嗎？',
+  clues:[['先抓關係','開頭稱謂、信末自稱判斷寫信人和收信人；令、賢、尊指對方，家、舍、愚、敝指自己。'],['常見詞','久疏音問：很久沒聯絡｜頃奉手書：剛收到您的親筆信｜比（ㄅㄧˋ）來：近來｜未遑（ㄏㄨㄤˊ）：沒有空閒｜忝（ㄊㄧㄢˇ）任：謙稱擔任'],['出處','改寫自北宋司馬光〈答薛虢州謝石月屏書〉。叶（ㄒㄧㄝˊ）：符合。純：布帛一段為一純。注官：依官制授職。']],
+  doc:'　　日前令郎訪逮，出手筆並石月屏為贈，捧玩不勝愧喜。比來，數於都下朋從處見此屏，觀其天質圓瑩，非刻非繪，如秋高氣清，迥然在望，信乎天地之異氣、山澤之殊寶也。素心悅之，無從可得，豈意一旦不煩懇請，坐致握中。性本疏野，雅叶所欲，雖受文錦十純，白璧百雙，在光之愚，未為重賜。俗故忽忽，久不遑修謝，尤增悚懼。令郎注官甚便，想加慰喜，未期接待，倍希珍厚。',
+  qs:[
+   {t:'c',k:'114 會考',q:'【114 會考原題】根據文意，下列「　」中的詞語，何者替換後意義仍相同？',o:['日前「令郎」訪逮：令尊','「比來」，數於都下朋從處見此屏：近來','豈意「一旦」不煩懇請：剎那','「俗故」忽忽：老友'],a:1,e:'比（ㄅㄧˋ）來＝近來。令郎是對方的兒子，不是父親；一旦＝忽然有一天，剎那是極短時間；俗故＝世俗瑣事。'},
+   {t:'c',k:'文言詞義',q:'「雖受文錦十純，白璧百雙，在光之愚，未為重賜」是什麼意思？',o:['就算收到很多錦緞玉璧，也比不上這份禮物珍貴','司馬光收到了很多錦緞和玉璧','司馬光嫌禮物太少','對方送了錦緞和玉璧'],a:0,e:'用誇張的比較強調石月屏的珍貴。'},
+   {t:'c',k:'書信用語',q:'書信中「頃奉手書」的意思是？',o:['剛剛寄出親筆信','剛收到您的親筆信','很久沒寫信','請您親筆回信'],a:1,e:'頃＝剛剛；奉＝接到（敬詞）；手書＝親筆信。'},
+   {t:'c',k:'書信用語',q:'「忝任教職」的「忝」表示？',o:['光榮','謙虛（愧居其位）','剛剛','很久'],a:1,e:'忝（ㄊㄧㄢˇ）：辱沒，謙稱自己擔任某職、愧居其位。'}
+  ],
+  fin:{face:'灰',who:'灰原哀',say:'最後的推理：這封信是誰寫給誰的、為什麼寫？',
+   steps:[
+    {t:'c',q:'寫這封信的人是誰？（線索：「在光之愚」）',o:['司馬光','薛虢州','薛虢州的兒子','司馬光的僕人'],a:0,e:'「在光之愚」：光＝司馬光自稱，「愚」是謙詞。'},
+    {t:'c',q:'帶禮物來的人和收信人是什麼關係？',o:['收信人的兒子','收信人的父親','司馬光的兒子','司馬光的老師'],a:0,e:'「令郎訪逮」：令郎＝對方（收信人）的兒子。'},
+    {t:'c',q:'司馬光為什麼「尤增悚懼」（更加惶恐）？',o:['禮物被弄壞了','很久沒空寫信道謝','不喜歡這份禮物','對方的兒子沒做官'],a:1,e:'「俗故忽忽，久不遑修謝」：被瑣事忙得很久沒空寫信道謝，所以更加惶恐。這是一封收禮後的道謝信。'}],
+   end:'灰原闔上古書：「一千年前的人也會為了晚回信而道歉。看來禮貌這件事，從古到今都沒變呢。」'}}
+];
+
+const KEY='ywx-conan-gh1';
+const blank=()=>({cls:'',name:'',start:0,score:0,combo:0,best:0,done:{},stat:{},wrong:[],elapsed:0,end:0,rid:''});
+let S=blank();
+let cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){try{const v=d&&d.S?d.S:JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.name)S=Object.assign(blank(),v)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(v){for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id===v);window.scrollTo(0,0)}
+function hud(){ $('sName').textContent=S.name||'—'; $('sScore').textContent=S.score; $('sCombo').textContent=S.combo; }
+function secs(){ return S.start?Math.floor(((S.end||Date.now())-S.start)/1000):0 }
+function fmt(t){ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0') }
+function tick(){ S.elapsed=secs(); $('sTime').textContent=fmt(S.elapsed); }
+const timer=setInterval(tick,1000);
+const totalQ=c=>c.qs.length+c.fin.steps.length;
+
+function board(){
+  const six=CASES.slice(0,6).every(c=>S.done[c.id]);
+  $('board').innerHTML=CASES.map(c=>{
+    const st=S.stat[c.id]; const lock=c.id===7&&!six;
+    return `<button class="folder" data-id="${c.id}" ${lock?'disabled':''} type="button">
+      <span class="no">${c.id===7?'最終案件':'案件 '+c.id}</span><h3>${esc(c.title)}</h3><span class="sub">${esc(c.sub)}</span>
+      <span class="sub">${st?`第一次就答對 ${st.first}／${totalQ(c)}`:(lock?'前六案結案後解鎖':'委託人：'+esc(c.who))}</span>
+      <span class="bar"><i style="width:${S.done[c.id]?100:0}%"></i></span>${S.done[c.id]?'<span class="stamp">結案</span>':''}</button>`}).join('');
+  $('boardTip').textContent=six?(S.done[7]?'全部結案！去看看排行榜吧。':'最終案件已解鎖！灰原在等你。'):'每案三階段：線索卡→調查蒐證→推理時間。前六案結案後，最終案件才會解鎖。';
+  for(const b of document.querySelectorAll('.folder'))b.addEventListener('click',()=>openCase(+b.dataset.id));
+  hud(); show('vBoard');
+}
+
+function say(face,who,text){ $('pFace').textContent=face; $('pSay').innerHTML=`<b>${esc(who)}</b>：${esc(text)}`; }
+function bar(){ const c=cur.c; const done=cur.solved+(cur.stage==='fin'?cur.step:0); $('pBar').style.width=Math.round(done/totalQ(c)*100)+'%'; }
+
+function openCase(id){
+  const c=CASES.find(x=>x.id===id);
+  cur={c,stage:'inv',queue:shuffle(c.qs.map((q,i)=>({i,retry:false}))),solved:0,hints:2,first:0,missed:new Set(),step:0,finFirst:0};
+  say(c.face,c.who,c.say); bar();
+  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">${c.id===7?'最終案件':'案件 '+c.id}・${esc(c.sub)}</span><span>第一階段：讀線索卡</span></div>
+   <h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(c.title)}</h2>
+   <div class="clues">${c.clues.map(k=>`<div class="clue"><h4>${esc(k[0])}</h4><p>${k[1]}</p></div>`).join('')}</div>
+   ${c.doc?`<div class="doc">${nl(c.doc)}</div>`:''}
+   <div class="tools"><button class="main" id="bStart" type="button">開始調查蒐證</button><button class="tool" id="bBack" type="button">回案件看板</button></div>`;
+  $('bStart').onclick=next; $('bBack').onclick=board; show('vPlay');
+}
+
+function optsHTML(q,one){
+  cur.order=shuffle(q.o.map((t,i)=>i));
+  return `<div class="opts ${one||q.o.some(t=>t.length>14)||q.t==='s'?'one':''}" id="opts">${cur.order.map((oi,i)=>`<button class="opt ${q.t==='s'?'seg':''}" data-o="${oi}" type="button"><span class="k">${'ABCD'[i]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>`;
+}
+function bindChoice(q,onJudge){
+  for(const b of document.querySelectorAll('#opts .opt'))b.onclick=()=>{ if(cur.answered||b.classList.contains('gone'))return; const ok=+b.dataset.o===q.a; b.classList.add(ok?'right':'wrong'); if(!ok&&cur.stage==='inv'){const r=document.querySelector(`#opts .opt[data-o="${q.a}"]`); r&&r.classList.add('right')} onJudge(ok); };
+  const h=$('bHint'); if(!h)return;
+  if(cur.hints<=0){ h.disabled=true; h.textContent='道具用完了'; }
+  h.onclick=()=>{ if(cur.answered||cur.hints<=0||h.disabled)return; cur.hints--; h.disabled=true; for(const w of shuffle(q.o.map((t,i)=>i).filter(i=>i!==q.a)).slice(0,2))document.querySelector(`#opts .opt[data-o="${w}"]`).classList.add('gone'); h.textContent='已使用道具（剩 '+cur.hints+' 次）'; };
+}
+
+function next(){
+  const c=cur.c; if(!cur.queue.length) return finIntro();
+  const it=cur.queue[0]; const q=c.qs[it.i]; cur.q=q; cur.it=it; cur.answered=false; cur.seq=[];
+  bar();
+  let body='';
+  if(q.t==='o'){
+    cur.items=shuffle(q.items);
+    body=`<div class="seq" id="seq"><em>依序點選下方卡片</em></div><div class="opts" id="opts">${cur.items.map((t,i)=>`<button class="opt" data-i="${i}" type="button"><span class="k">${i+1}</span><span>${esc(t)}</span></button>`).join('')}</div>`;
+  }else body=optsHTML(q);
+  const doc=c.doc&&q.k!=='書信用語'?`<div class="doc" style="font-size:15px">${nl(c.doc)}</div>`:'';
+  $('pCard').innerHTML=`<div class="cardTop"><span class="tag">第二階段・調查蒐證｜${it.retry?'重新調查・':''}${esc(q.k)}</span><span>證物 ${cur.solved}／${c.qs.length}・道具 ${cur.hints} 次</span></div>
+   ${doc}<p class="q">${q.q.split('<br>').map(esc).join('<br>')}</p>${body}
+   <div class="tools">${q.t==='o'?'<button class="tool" id="bUndo" type="button">重排</button><button class="main" id="bOk" type="button">確認順序</button>':'<button class="tool" id="bHint" type="button">博士的道具（刪兩個錯誤選項）</button>'}<button class="tool" id="bBack2" type="button">暫停，回看板</button></div>
+   <div class="fb" id="fb"></div>`;
+  $('bBack2').onclick=board;
+  if(q.t==='o'){
+    for(const b of document.querySelectorAll('#opts .opt'))b.onclick=()=>{ if(cur.answered||b.disabled)return; cur.seq.push(+b.dataset.i); b.disabled=true; b.classList.add('gone'); drawSeq(); };
+    $('bUndo').onclick=()=>{ if(cur.answered)return; cur.seq=[]; for(const b of document.querySelectorAll('#opts .opt')){b.disabled=false;b.classList.remove('gone')} drawSeq(); };
+    $('bOk').onclick=()=>{ if(cur.answered)return; if(cur.seq.length<cur.items.length){ drawSeq(); $('seq').innerHTML+='<em>還有卡片沒排喔</em>'; return } judge(cur.seq.every((x,k)=>cur.items[x]===q.items[k])); };
+  }else bindChoice(q,judge);
+}
+function drawSeq(){ $('seq').innerHTML=cur.seq.length?cur.seq.map(x=>`<span>${esc(cur.items[x])}</span>`).join('<em>→</em>'):'<em>依序點選下方卡片</em>'; }
+const PRAISE=['推理完全正確！','漂亮，證據確鑿！','就是這樣，真相大白！','不愧是名偵探！'];
+function fbBox(ok,gain,e,btn,retryMsg){
+  const fb=$('fb'); fb.className='fb on '+(ok?'ok':'no');
+  fb.innerHTML=`<h4>${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(gain?` +${gain}`:''):retryMsg}</h4><p style="margin:0">${esc(e)}</p><div class="tools"><button class="main" id="bNext" type="button">${btn}</button></div>`;
+  hud(); save(); return $('bNext');
+}
+
+function judge(ok){
+  cur.answered=true; const q=cur.q, it=cur.it;
+  for(const b of document.querySelectorAll('#opts .opt'))b.disabled=true;
+  let gain=0;
+  if(ok){ if(!it.retry){ S.combo++; gain=100+Math.min(S.combo-1,10)*10; cur.first++; } else gain=30; S.score+=gain; S.best=Math.max(S.best,S.combo); cur.solved++; cur.queue.shift(); }
+  else{ S.combo=0; cur.missed.add(q.k+'｜'+q.q.replace(/<br>.*/,'').slice(0,30)); cur.queue.shift(); cur.queue.push({i:it.i,retry:true}); }
+  if(q.t==='o'&&!ok) $('seq').innerHTML+=`<em>正確：${q.items.map(esc).join(' → ')}</em>`;
+  const b=fbBox(ok,gain,q.e,cur.queue.length?'下一條線索':'證物到齊，進入推理時間','推理有漏洞！這題稍後會再出現。');
+  b.onclick=next; b.focus({preventScroll:true}); bar();
+}
+
+function finIntro(){
+  const c=cur.c, f=c.fin; cur.stage='fin'; cur.step=0; bar();
+  say(f.face,f.who,f.say);
+  $('pCard').innerHTML=`<div class="fin">第三階段・推理時間：所有證物都到齊了</div>
+   <h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(c.title)}</h2>
+   <p style="font-size:17px">運用剛剛蒐集到的知識，一步一步推理出真相。推理題第一次就答對 +150 分。</p>
+   <div class="tools"><button class="main" id="bF" type="button">開始推理</button></div>`;
+  $('bF').onclick=finStep;
+}
+function finStep(){
+  const c=cur.c, f=c.fin; if(cur.step>=f.steps.length) return closeCase();
+  const st=f.steps[cur.step]; cur.st=st; cur.answered=false; cur.tries=0; bar();
+  const doc=st.doc||f.doc;
+  let body='';
+  if(st.t==='c') body=optsHTML(st,true);
+  if(st.t==='m'){ cur.pairs={}; cur.selL=null; cur.rOrder=shuffle(st.right.map((t,i)=>i));
+    body=`<div class="mt"><div class="col" id="mL">${st.left.map((t,i)=>`<button class="opt" data-l="${i}" type="button"><span>${esc(t)}</span><span class="pair" id="pl${i}"></span></button>`).join('')}</div>
+     <div class="col" id="mR">${cur.rOrder.map((ri,k)=>`<button class="opt" data-r="${ri}" type="button"><span class="k">${'甲乙丙丁'[k]}</span><span>${esc(st.right[ri])}</span></button>`).join('')}</div></div>`; }
+  if(st.t==='code'){ cur.code=[];
+    body=`<div class="slots">${st.slots.map((s,i)=>`<div class="slot">${esc(s)}<b id="sl${i}"></b></div>`).join('')}</div>
+     <div class="tiles">${st.tiles.map((t,i)=>`<button class="tile" data-t="${i}" type="button"><small>${i+1}</small>${esc(t)}</button>`).join('')}</div>`; }
+  $('pCard').innerHTML=`<div class="fin">推理時間 ${cur.step+1}／${f.steps.length}</div>
+   ${doc?`<div class="doc">${nl(doc)}</div>`:''}<p class="q">${esc(st.q)}</p>${body}
+   <div class="tools">${st.t!=='c'?'<button class="tool" id="bClr" type="button">重來</button><button class="main" id="bOk" type="button">確認推理</button>':''}</div>
+   <div class="fb" id="fb"></div>`;
+  if(st.t==='c') bindChoice(st,finJudge);
+  if(st.t==='m'){
+    const lab=ri=>'甲乙丙丁'[cur.rOrder.indexOf(ri)];
+    const draw=()=>{ for(let i=0;i<st.left.length;i++){ $('pl'+i).textContent=cur.pairs[i]!=null?'→ '+lab(cur.pairs[i]):''; } for(const b of document.querySelectorAll('#mL .opt'))b.classList.toggle('sel',+b.dataset.l===cur.selL); };
+    for(const b of document.querySelectorAll('#mL .opt'))b.onclick=()=>{ if(cur.answered)return; cur.selL=+b.dataset.l; draw(); };
+    for(const b of document.querySelectorAll('#mR .opt'))b.onclick=()=>{ if(cur.answered||cur.selL==null)return; const ri=+b.dataset.r; for(const k in cur.pairs)if(cur.pairs[k]===ri)delete cur.pairs[k]; cur.pairs[cur.selL]=ri; const nxt=st.left.findIndex((t,i)=>cur.pairs[i]==null); cur.selL=nxt<0?null:nxt; draw(); };
+    $('bClr').onclick=()=>{ if(cur.answered)return; cur.pairs={}; cur.selL=0; draw(); };
+    $('bOk').onclick=()=>{ if(cur.answered)return; if(Object.keys(cur.pairs).length<st.left.length){ cur.selL=st.left.findIndex((t,i)=>cur.pairs[i]==null); draw(); return } finJudge(st.ans.every((r,i)=>cur.pairs[i]===r)); };
+    cur.selL=0; draw();
+  }
+  if(st.t==='code'){
+    const draw=()=>{ st.slots.forEach((s,i)=>{ $('sl'+i).textContent=cur.code[i]!=null?String(cur.code[i]+1):''; }); for(const b of document.querySelectorAll('.tile'))b.classList.toggle('used',cur.code.includes(+b.dataset.t)); };
+    for(const b of document.querySelectorAll('.tile'))b.onclick=()=>{ if(cur.answered||cur.code.length>=st.slots.length||cur.code.includes(+b.dataset.t))return; cur.code.push(+b.dataset.t); draw(); };
+    $('bClr').onclick=()=>{ if(cur.answered)return; cur.code=[]; draw(); };
+    $('bOk').onclick=()=>{ if(cur.answered)return; if(cur.code.length<st.slots.length)return; finJudge(st.ans.every((t,i)=>cur.code[i]===t)); };
+  }
+}
+function finJudge(ok){
+  const st=cur.st; cur.tries++;
+  if(ok){
+    cur.answered=true; for(const b of document.querySelectorAll('#pCard .opt,#pCard .tile'))b.disabled=true;
+    const gain=cur.tries===1?150:40; if(cur.tries===1){ cur.finFirst++; S.combo++; } S.score+=gain; S.best=Math.max(S.best,S.combo);
+    const last=cur.step+1>=cur.c.fin.steps.length;
+    const b=fbBox(true,gain,st.e,last?'揭開真相！':'下一步推理'); b.onclick=()=>{ cur.step++; finStep(); }; b.focus({preventScroll:true});
+  }else{
+    S.combo=0; if(cur.tries===1) cur.missed.add('推理｜'+st.q.slice(0,30));
+    const fb=$('fb'); fb.className='fb on no';
+    fb.innerHTML=`<h4>這個推理不成立，再想想看！</h4><p style="margin:0">${cur.tries>=2?'提示：'+esc(st.e):'回頭看看上面的證物，或想想剛剛線索卡的重點。'}</p>`;
+    if(st.t==='c'){ for(const b of document.querySelectorAll('#opts .opt.wrong')){ b.classList.remove('wrong'); b.classList.add('gone'); } }
+    if(st.t==='m'){ cur.pairs={}; cur.selL=0; for(let i=0;i<st.left.length;i++)$('pl'+i).textContent=''; }
+    if(st.t==='code'){ cur.code=[]; st.slots.forEach((s,i)=>$('sl'+i).textContent=''); for(const b of document.querySelectorAll('.tile'))b.classList.remove('used'); }
+    hud(); save();
+  }
+}
+
+function closeCase(){
+  const c=cur.c; S.done[c.id]=true; S.stat[c.id]={first:cur.first+cur.finFirst,total:totalQ(c)};
+  S.wrong=S.wrong.filter(w=>w.c!==c.id).concat([...cur.missed].map(m=>({c:c.id,m})));
+  const all=CASES.every(x=>S.done[x.id]); if(all&&!S.end) S.end=Date.now();
+  save(); hud(); $('pBar').style.width='100%';
+  say('柯','柯南',c.id===7?'全部案件都解決了。應用文的真相，只要看清「對象」和「場合」就不會錯！':'真相只會有一個——下一件委託在看板上等著我們。');
+  $('pCard').innerHTML=`<div class="fin">案件 ${c.id===7?'最終':c.id}・真相大白</div>
+   <h2 style="font-size:clamp(30px,4vw,44px)">「${esc(c.title)}」結案！</h2>
+   <div class="end">${esc(c.fin.end)}</div>
+   <p>第一次就答對 ${cur.first+cur.finFirst}／${totalQ(c)}</p>
+   ${cur.missed.size?`<div class="weak"><b>需要再複習：</b><ul>${[...cur.missed].map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'<p>全部一次就破解，太厲害了！</p>'}
+   <div class="tools"><button class="main" id="bB" type="button">${all?'查看結案報告':'回案件看板'}</button></div>`;
+  $('bB').onclick=all?report:board;
+}
+
+function summary(){
+  const done=CASES.filter(c=>S.done[c.id]);
+  const first=done.reduce((a,c)=>a+(S.stat[c.id]?.first||0),0), asked=done.reduce((a,c)=>a+totalQ(c),0);
+  const acc=asked?Math.round(first/asked*100):0; const t=secs();
+  const rank=done.length<CASES.length?'調查中':acc>=90?'名偵探':acc>=75?'少年偵探團王牌':acc>=60?'見習偵探':'米花町新人';
+  return {done,first,asked,acc,t,rank};
+}
+function report(){
+  tick(); const m=summary();
+  const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}\n結案：${m.done.length}／${CASES.length} 案\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}`;
+  $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}</p><h2>結案報告</h2></div><div class="rank">${m.rank}</div></div>
+   <div class="figs"><div class="fig">分數<b>${S.score}</b></div><div class="fig">第一次答對率<b>${m.acc}%</b></div><div class="fig">結案<b>${m.done.length}／${CASES.length}</b></div><div class="fig">最高連擊<b>${S.best}</b></div><div class="fig">用時<b>${fmt(m.t)}</b></div></div>
+   <h3 style="margin-bottom:8px">各案件第一次答對</h3>
+   <div class="rows">${CASES.map(c=>{const st=S.stat[c.id];const p=st?Math.round(st.first/totalQ(c)*100):0;return `<div class="row"><span>${esc(c.title)}</span><span class="b"><i style="width:${p}%"></i></span><span>${st?st.first+'／'+totalQ(c):'—'}</span></div>`}).join('')}</div>
+   <div class="weak"><b>需要再複習的考點</b>${S.wrong.length?`<ul>${S.wrong.map(w=>`<li>${esc(w.m)}</li>`).join('')}</ul>`:'<p style="margin:6px 0 0">沒有！每一題都第一次就答對。</p>'}</div>
+   <div class="tools"><button class="main" id="bCopy" type="button">複製結案報告</button><span id="copyMsg"></span><button class="tool" id="bToRank" type="button">偵探排行榜</button><button class="tool" id="bBoard" type="button">回案件看板</button></div>`;
+  $('bBoard').onclick=board; $('bToRank').onclick=rankView;
+  $('bCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(text); $('copyMsg').textContent='已複製！'; }catch(e){ $('copyMsg').textContent='無法自動複製，請截圖這個畫面。'; } };
+  show('vReport');
+  if(m.done.length===CASES.length) submitScore(m);
+}
+
+// ---------- leaderboard (Google Apps Script + 試算表)
+const GAS_URL='';  // ← 貼上 Apps Script 網頁應用程式網址（.../exec）
+let lbScope='mine';
+function submitScore(m){
+  if(!GAS_URL) return;
+  if(!S.rid){ S.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); save(); }
+  const body=JSON.stringify({rid:S.rid,cls:S.cls,name:S.name,score:S.score,acc:m.acc,t:m.t});
+  try{ fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).then(()=>{ S.sent=true; save(); }).catch(()=>{}); }catch(e){}
+}
+function jsonp(url,ok,fail){
+  const cb='lbcb'+Date.now()+Math.floor(Math.random()*1e4); const sc=document.createElement('script'); let done=false;
+  const end=()=>{ done=true; try{delete window[cb]}catch(e){window[cb]=undefined} sc.remove(); };
+  window[cb]=d=>{ if(done)return; end(); ok(d); };
+  sc.onerror=()=>{ if(done)return; end(); fail(); };
+  setTimeout(()=>{ if(!done){ end(); fail(); } },10000);
+  sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb; document.body.appendChild(sc);
+}
+function lbRows(list,me){
+  return '<thead><tr><th>名次</th><th>班級</th><th>偵探</th><th class="n">分數</th><th class="n">答對率</th><th class="n">用時</th></tr></thead><tbody>'+
+   list.map((r,i)=>`<tr class="${me&&r.id===me?'me':''}"><td><span class="medal">${i+1}</span></td><td>${esc(r.cls||'')}</td><td>${esc(r.name)}</td><td class="n">${esc(r.score)}</td><td class="n">${esc(r.acc)}%</td><td class="n">${esc(fmt(+r.t||0))}</td></tr>`).join('')+'</tbody>';
+}
+const sortLB=a=>a.sort((x,y)=>(y.score-x.score)||(y.acc-x.acc)||(x.t-y.t));
+function rankView(){
+  show('vRank'); $('lb').innerHTML='';
+  $('fMine').className=lbScope==='mine'?'main':'tool'; $('fAll').className=lbScope==='all'?'main':'tool';
+  if(!GAS_URL){ $('lbState').textContent='排行榜還沒連上試算表。請把結案報告複製給老師，老師可用下方的工具排名。'; return; }
+  $('lbState').textContent='正在讀取排行榜……';
+  const cls=lbScope==='mine'?(S.cls||''):'';
+  jsonp(GAS_URL+'?cls='+encodeURIComponent(cls),d=>{
+    const list=sortLB((Array.isArray(d&&d.rows)?d.rows:[]).map(v=>({id:String(v.rid||''),cls:String(v.cls||''),name:String(v.name||'無名偵探'),score:+v.score||0,acc:+v.acc||0,t:+v.t||0}))).slice(0,50);
+    $('lbState').textContent=list.length?`${cls?cls+' 班':'全部班級'}共 ${list.length} 位偵探完成全部案件。分數相同時，比答對率，再比用時。`:'還沒有人完成全部案件。成為第一位登上排行榜的偵探吧！';
+    $('lb').innerHTML=list.length?lbRows(list,S.rid):'';
+  },()=>{ $('lbState').textContent='排行榜暫時讀取失敗，請按「重新整理」再試一次。'; });
+}
+$('fMine').onclick=()=>{ lbScope='mine'; rankView(); };
+$('fAll').onclick=()=>{ lbScope='all'; rankView(); };
+$('bRefresh').onclick=rankView;
+$('bParse').onclick=()=>{
+  const seen={};
+  for(const line of $('iPaste').value.split(/\r?\n/)){
+    const m=line.match(/#YWX\|([^|]*)\|([^|]*)\|(\d+)\|(\d+)\|(\d+)/); if(!m)continue;
+    const r={id:'',cls:m[1].trim(),name:m[2].trim()||'無名偵探',score:+m[3],acc:+m[4],t:+m[5]};
+    const k=r.cls+'|'+r.name; if(!seen[k]||seen[k].score<r.score) seen[k]=r;
+  }
+  const rows=Object.values(seen);
+  $('lb2').innerHTML=rows.length?lbRows(sortLB(rows)):'<tbody><tr><td>沒有找到結案報告。請確認貼上的內容包含最後一行「#YWX|……」。</td></tr></tbody>';
+};
+$('bRank').onclick=rankView; $('bRankBack').onclick=board;
+
+$('fSign').addEventListener('submit',e=>{ e.preventDefault(); const n=$('iName').value.trim(), c=$('iCls').value.trim(); if(!n||!c)return; S.name=n.slice(0,16); S.cls=c.slice(0,6); if(!S.start)S.start=Date.now(); save(); board(); });
+$('bReport').onclick=report;
+$('bReset').onclick=()=>{ if($('bReset').dataset.sure!=='1'){ $('bReset').dataset.sure='1'; $('bReset').textContent='再按一次確定清除'; return } try{localStorage.removeItem(KEY)}catch(e){} S=blank(); $('bReset').dataset.sure=''; $('bReset').textContent='重新開始（清除紀錄）'; hud(); tick(); show('vStart'); };
+
+function start(d){ load(d); hud(); tick(); if(S.name){ $('iName').value=S.name; $('iCls').value=S.cls||''; board(); } }
+start({});
+}
+</script>
+</body>
+</html>
