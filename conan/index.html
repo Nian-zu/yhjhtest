@@ -185,11 +185,13 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .role{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--paper2);color:var(--ink);border:2px solid var(--line);padding:10px;border-radius:12px}
 .role[aria-checked=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent);background:var(--paper)}
-.role .rf{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 19px "Noto Serif TC",serif;color:#fff}
+.role .rf{flex:none;width:52px;height:52px}
+.me{width:26px;height:26px;margin-right:6px;vertical-align:-7px;display:inline-block}
+.avs{width:34px;height:34px;flex:none}
+.avbig{width:84px;height:84px;flex:none}
 .role b{display:block;font-size:16px}
 .role small{display:block;font-size:13px;color:var(--soft);line-height:1.45}
 .sign .roleMsg{color:var(--red);font-size:15px;font-weight:700;margin:6px 0 0;min-height:1em}
-.me{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:900 13px "Noto Serif TC",serif;color:#fff;margin-right:4px;vertical-align:-4px}
 @media(max-width:420px){.roles{grid-template-columns:minmax(0,1fr)}}
 .pair{font-size:14px;font-weight:700;color:var(--bg);margin-left:auto;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -417,9 +419,23 @@ const ROLES=[
  {id:'sera',face:'世',name:'世良真純',col:'#1d7a46',skill:'截拳道直覺',desc:'推理題一次答對 +170（別人 +150）'},
  {id:'kid',face:'基',name:'怪盜基德',col:'#1b1a17',skill:'魔術師的眼睛',desc:'調查題重新答對 +50（別人 +30）'}
 ];
+
+// 原創偵探頭像（不模仿任何既有角色）
+const SKIN='#f6d2b5';
+const FACE=`<circle cx="32" cy="31" r="12.5" fill="${SKIN}"/><circle cx="27.3" cy="31.5" r="1.7" fill="#1b1a17"/><circle cx="36.7" cy="31.5" r="1.7" fill="#1b1a17"/><circle cx="24.5" cy="35.5" r="2" fill="#f19aa0" opacity=".6"/><circle cx="39.5" cy="35.5" r="2" fill="#f19aa0" opacity=".6"/><path d="M28.6 36.6q3.4 2.8 6.8 0" fill="none" stroke="#1b1a17" stroke-width="1.4" stroke-linecap="round"/>`;
+const BODY=(c,extra='')=>`<path d="M9 64c1.5-11 11-16.5 23-16.5S53.5 53 55 64z" fill="${c}"/><rect x="28.5" y="41" width="7" height="8" rx="3" fill="${SKIN}"/>${extra}`;
+const AVS={
+ conan:{bg:'#dbe7ff',svg:BODY('#3d7a52','<path d="M27 48l5 6 5-6" fill="#f2e6c9"/>')+`<path d="M20 30q0-9 12-9t12 9" fill="#6b4a2b"/>`+FACE+`<path d="M17.5 26q1-14 14.5-14t14.5 14z" fill="#9a6a3a"/><path d="M21 15.5l22 9.5M18.5 21.5l26-5M31 12v14" stroke="#7a5128" stroke-width="1.3"/><path d="M14 26.5h36q-1 3.5-4 3.5H18q-3 0-4-3.5z" fill="#7a5128"/><path d="M17 26.5l-4 7 5.5-2zM47 26.5l4 7-5.5-2z" fill="#9a6a3a"/>`},
+ heiji:{bg:'#ffe3cf',svg:BODY('#e8742c','<path d="M22 50q10 7 20 0" fill="none" stroke="#c25a1c" stroke-width="2"/>')+FACE+`<path d="M19 28l1.5-12 4 5 3.5-8.5 4 7.5 4-7.5 3.5 8.5 4-5 1.5 12q-3-6-13-6t-13 6z" fill="#2b2b2b"/><rect x="19" y="21.5" width="26" height="4.5" rx="2" fill="#fff"/><circle cx="32" cy="23.7" r="1.6" fill="#d7263d"/><path d="M45 23l6 -3M45 25l6 3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`},
+ ran:{bg:'#ffe0ea',svg:BODY('#f4f1ea','<path d="M19 51q13 8 26 0l-2 5q-11 5-22 0z" fill="#2f8a5a"/>')+`<circle cx="20" cy="16" r="5.5" fill="#5a3a22"/><circle cx="44" cy="16" r="5.5" fill="#5a3a22"/>`+FACE+`<path d="M19.5 31q-1.5-15 12.5-15t12.5 15q-2-8-12.5-9-10.5 1-12.5 9z" fill="#5a3a22"/><circle cx="20" cy="16" r="2" fill="#ffd84d"/><circle cx="44" cy="16" r="2" fill="#ffd84d"/>`},
+ ai:{bg:'#e6e0f7',svg:BODY('#6a4fa0','<path d="M26 48h12l-6 7z" fill="#fff"/>')+`<path d="M17.5 40q-3-26 14.5-26t14.5 26h-5q1.5-15-9.5-16-11 1-9.5 16z" fill="#1b1a17"/>`+FACE+`<path d="M20 25q12-8 24 0" fill="none" stroke="#1b1a17" stroke-width="5"/><circle cx="27.3" cy="31.5" r="4.2" fill="none" stroke="#c9a227" stroke-width="1.6"/><circle cx="36.7" cy="31.5" r="4.2" fill="none" stroke="#c9a227" stroke-width="1.6"/><path d="M31.5 31.5h1" stroke="#c9a227" stroke-width="1.6"/>`},
+ sera:{bg:'#d9f2ec',svg:BODY('#1d8a7a','<path d="M32 48v16" stroke="#fff" stroke-width="2"/>')+`<path d="M43 20q11 2 9 17-4-6-8-8z" fill="#c46a2b"/>`+FACE+`<path d="M19.5 30q-1-14 12.5-14t12.5 14q-3-7-12.5-8-9.5 1-12.5 8z" fill="#c46a2b"/><rect x="19.5" y="21.5" width="25" height="3.6" rx="1.8" fill="#ffd84d"/><circle cx="45.5" cy="21.5" r="2.4" fill="#d7263d"/>`},
+ kid:{bg:'#e3e6ef',svg:BODY('#2c2f3a','<path d="M14 58h36M12 62h40" stroke="#fff" stroke-width="2.2"/>')+`<g fill="#3a2a1f"><circle cx="21" cy="25" r="4.5"/><circle cx="43" cy="25" r="4.5"/></g>`+FACE+`<path d="M19 25q1-12 13-12t13 12z" fill="#26305e"/><path d="M27 17l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3zM38 15.5l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="#ffd84d"/><g transform="rotate(14 49 47)"><rect x="44" y="39" width="10" height="14" rx="1.5" fill="#fff" stroke="#1b1a17" stroke-width="1"/><path d="M49 43.5l2.2 3.3h-4.4z" fill="#d7263d"/></g>`}
+};
+const AV=(id,cls='av')=>{ const a=AVS[id]; if(!a) return ''; return `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a.bg}"/><clipPath id="c-${cls}-${id}"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c-${cls}-${id})">${a.svg}</g></svg>`; };
 const role=()=>ROLES.find(r=>r.id===S.role)||null;
 const has=id=>S.role===id;
-const meBadge=()=>{ const r=role(); return r?`<span class="me" style="background:${r.col}">${r.face}</span>`:''; };
+const meBadge=()=>{ const r=role(); return r?AV(r.id,'me'):''; };
 
 const totalQ=c=>c.qs.length+c.fin.steps.length;
 
@@ -508,7 +524,7 @@ function fbBox(ok,gain,e,btn,retryMsg,ev){
   const fb=$('fb'); fb.className='fb on '+(ok?'ok':'no');
   const rn=role()?role().name.replace('江戶川',''):'';
   const shield=!ok&&cur.saved?`<p class="got">灰原的冷靜分析：這次連擊保住了！</p>`:''; cur.saved=false;
-  fb.innerHTML=`<h4>${ok?(rn?rn+'：':'')+PRAISE[Math.floor(Math.random()*PRAISE.length)]+(gain?` +${gain}`:''):retryMsg}</h4>${shield}${ok&&ev?`<p class="got">${I('lens')}取得證物：<b>${esc(ev)}</b></p>`:''}<p style="margin:0">${esc(e)}</p><div class="tools"><button class="main" id="bNext" type="button">${btn}</button></div>`;
+  fb.innerHTML=`<h4 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${ok&&role()?AV(role().id,'avs'):''}${ok?(rn?rn+'：':'')+PRAISE[Math.floor(Math.random()*PRAISE.length)]+(gain?` +${gain}`:''):retryMsg}</h4>${shield}${ok&&ev?`<p class="got">${I('lens')}取得證物：<b>${esc(ev)}</b></p>`:''}<p style="margin:0">${esc(e)}</p><div class="tools"><button class="main" id="bNext" type="button">${btn}</button></div>`;
   hud(); save(); return $('bNext');
 }
 function judge(ok){
@@ -610,7 +626,7 @@ function summary(){
 function report(){
   tick(); const m=summary();
   const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}${role()?'（'+role().name+'）':''}\n結案：${m.done.length}／${CASES.length} 案\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}|${m.done.length}`;
-  $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}${role()?'（'+esc(role().name)+'）':''}</p><h2>結案報告</h2></div><div class="rank">${m.rank}</div></div>
+  $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}${role()?'（'+esc(role().name)+'）':''}</p><h2>結案報告</h2></div><div style="display:flex;align-items:center;gap:14px">${role()?AV(role().id,'avbig'):''}<div class="rank">${m.rank}</div></div></div>
    <div class="figs"><div class="fig">分數<b>${S.score}</b></div><div class="fig">第一次答對率<b>${m.acc}%</b></div><div class="fig">結案<b>${m.done.length}／${CASES.length}</b></div><div class="fig">最高連擊<b>${S.best}</b></div><div class="fig">用時<b>${fmt(m.t)}</b></div></div>
    <h3 style="margin-bottom:8px">各案件第一次答對</h3>
    <div class="rows">${CASES.map(c=>{const st=S.stat[c.id];const p=st?Math.round(st.first/totalQ(c)*100):0;return `<div class="row"><span>${I(c.ic)} ${esc(c.title)}</span><span class="b"><i style="width:${p}%"></i></span><span>${st?st.first+'／'+totalQ(c):'—'}</span></div>`}).join('')}</div>
@@ -664,7 +680,7 @@ $('bRefresh').onclick=rankView;
 $('bRank').onclick=rankView; $('bRankBack').onclick=board;
 
 let pickRole='';
-function drawRoles(){ $('roles').innerHTML=ROLES.map(r=>`<button class="role" type="button" role="radio" aria-checked="${pickRole===r.id}" data-r="${r.id}"><span class="rf" style="background:${r.col}">${r.face}</span><span><b>${esc(r.name)}</b><small>技能「${esc(r.skill)}」：${esc(r.desc)}</small></span></button>`).join('');
+function drawRoles(){ $('roles').innerHTML=ROLES.map(r=>`<button class="role" type="button" role="radio" aria-checked="${pickRole===r.id}" data-r="${r.id}">${AV(r.id,'rf')}<span><b>${esc(r.name)}</b><small>技能「${esc(r.skill)}」：${esc(r.desc)}</small></span></button>`).join('');
   for(const b of document.querySelectorAll('.role'))b.onclick=()=>{ pickRole=b.dataset.r; $('roleMsg').textContent=''; drawRoles(); }; }
 $('fSign').addEventListener('submit',e=>{ e.preventDefault(); const n=$('iName').value.trim(), c=$('iCls').value.trim(); if(!n||!c)return; if(!pickRole){ $('roleMsg').textContent='請先選擇一位偵探！'; return } S.role=pickRole; S.name=n.slice(0,16); S.cls=c.slice(0,6); if(!S.start)S.start=Date.now(); save(); board(); });
 $('bReport').onclick=report;
