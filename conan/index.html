@@ -92,11 +92,14 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
       <input id="iCls" maxlength="6" placeholder="例：904" autocomplete="off" inputmode="numeric" required style="margin-bottom:12px">
       <label for="iName">偵探登記（座號＋姓名）</label>
       <input id="iName" maxlength="16" placeholder="例：15號 王小明" autocomplete="off" required>
+      <p class="pick">選擇你的偵探（每位都有一個技能）</p>
+      <div class="roles" id="roles" role="radiogroup" aria-label="選擇偵探"></div>
+      <p id="roleMsg" class="roleMsg"></p>
       <button class="go" type="submit" id="bGo">進入偵探事務所</button>
       <ul class="rules">
         <li>七個案件，約 30 分鐘。每案四階段：案發經過→線索卡→調查蒐證→推理時間。</li>
         <li>第一次就答對 +100 分，連擊再加分；推理題一次答對 +150。答錯會看到解析，調查題會回到隊伍最後，答對才算數。</li>
-        <li>每個案件有 2 次「博士的道具」，可刪掉兩個錯誤選項。</li>
+        <li>每個案件有 2 次「博士的道具」，可刪掉兩個錯誤選項（柯南有 3 次）。</li>
         <li>每結案一件，成績就會自動存檔並登上「偵探排行榜」。</li>
       </ul>
     </form>
@@ -184,6 +187,16 @@ main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 48px}
 .mt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
 .mt .col{display:grid;gap:8px;align-content:start}
 .mt .opt.sel{border-color:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 35%,transparent)}
+.sign .pick{font-weight:700;margin:14px 0 6px;color:var(--ink);font-size:16px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.role{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--paper2);color:var(--ink);border:2px solid var(--line);padding:10px;border-radius:12px}
+.role[aria-checked=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent);background:var(--paper)}
+.role .rf{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 19px "Noto Serif TC",serif;color:#fff}
+.role b{display:block;font-size:16px}
+.role small{display:block;font-size:13px;color:var(--soft);line-height:1.45}
+.sign .roleMsg{color:var(--red);font-size:15px;font-weight:700;margin:6px 0 0;min-height:1em}
+.me{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:900 13px "Noto Serif TC",serif;color:#fff;margin-right:4px;vertical-align:-4px}
+@media(max-width:420px){.roles{grid-template-columns:minmax(0,1fr)}}
 .pair{font-size:14px;font-weight:700;color:var(--bg);margin-left:auto;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile{background:#7a3b16;color:#fde7a9;border-radius:8px;padding:12px 6px;text-align:center;font:900 19px "Noto Serif TC",serif;border:3px solid #4d240c;position:relative;min-height:72px}
@@ -391,7 +404,7 @@ const CASES = [
 ];
 
 const KEY='ywx-conan-gh1';
-const blank=()=>({cls:'',name:'',start:0,score:0,combo:0,best:0,done:{},stat:{},wrong:[],elapsed:0,end:0,rid:''});
+const blank=()=>({role:'',cls:'',name:'',start:0,score:0,combo:0,best:0,done:{},stat:{},wrong:[],elapsed:0,end:0,rid:''});
 let S=blank();
 let cur=null;
 const $=id=>document.getElementById(id);
@@ -402,11 +415,23 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.name)S=Object.assign(blank(),v)}catch(e){}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(v){for(const x of document.querySelectorAll('.view'))x.classList.toggle('on',x.id===v);window.scrollTo(0,0)}
-function hud(){ $('sName').textContent=S.name||'—'; $('sScore').textContent=S.score; $('sCombo').textContent=S.combo; }
+function hud(){ const r=role(); $('sName').innerHTML=(r?meBadge():'')+esc(S.name||'—'); $('sScore').textContent=S.score; $('sCombo').textContent=S.combo; }
 function secs(){ return S.start?Math.floor(((S.end||Date.now())-S.start)/1000):0 }
 function fmt(t){ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0') }
 function tick(){ S.elapsed=secs(); $('sTime').textContent=fmt(S.elapsed); }
 const timer=setInterval(tick,1000);
+const ROLES=[
+ {id:'conan',face:'柯',name:'江戶川柯南',col:'#1f4fbf',skill:'麻醉手錶',desc:'博士的道具每案 3 次（別人 2 次）'},
+ {id:'heiji',face:'平',name:'服部平次',col:'#7a3b16',skill:'西方的名偵探',desc:'連擊加分更多：每級 +15（別人 +10）'},
+ {id:'ran',face:'蘭',name:'毛利蘭',col:'#c2185b',skill:'空手道的毅力',desc:'推理題第二次才答對，也能拿 +80（別人 +40）'},
+ {id:'ai',face:'灰',name:'灰原哀',col:'#5b4b8a',skill:'冷靜分析',desc:'每案第一次答錯不會中斷連擊'},
+ {id:'sera',face:'世',name:'世良真純',col:'#1d7a46',skill:'截拳道直覺',desc:'推理題一次答對 +170（別人 +150）'},
+ {id:'kid',face:'基',name:'怪盜基德',col:'#1b1a17',skill:'魔術師的眼睛',desc:'調查題重新答對 +50（別人 +30）'}
+];
+const role=()=>ROLES.find(r=>r.id===S.role)||null;
+const has=id=>S.role===id;
+const meBadge=()=>{ const r=role(); return r?`<span class="me" style="background:${r.col}">${r.face}</span>`:''; };
+
 const totalQ=c=>c.qs.length+c.fin.steps.length;
 
 function board(){
@@ -429,7 +454,7 @@ function evRow(){ return cur.evs.length?`<div class="evs">${I('lens')}<b>已取�
 // 第一階段：案發經過（劇情對話）
 function openCase(id){
   const c=CASES.find(x=>x.id===id);
-  cur={c,stage:'scene',sc:0,queue:shuffle(c.qs.map((q,i)=>({i,retry:false}))),solved:0,hints:2,first:0,missed:new Set(),step:0,finFirst:0,evs:[]};
+  cur={c,stage:'scene',sc:0,queue:shuffle(c.qs.map((q,i)=>({i,retry:false}))),solved:0,hints:has('conan')?3:2,first:0,shield:false,missed:new Set(),step:0,finFirst:0,evs:[]};
   $('pBar').style.width='0%'; show('vPlay'); scene();
 }
 function scene(){
@@ -492,15 +517,17 @@ function drawSeq(){ $('seq').innerHTML=cur.seq.length?cur.seq.map(x=>`<span>${es
 const PRAISE=['推理完全正確！','漂亮，證據確鑿！','就是這樣，真相大白！','不愧是名偵探！'];
 function fbBox(ok,gain,e,btn,retryMsg,ev){
   const fb=$('fb'); fb.className='fb on '+(ok?'ok':'no');
-  fb.innerHTML=`<h4>${ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(gain?` +${gain}`:''):retryMsg}</h4>${ok&&ev?`<p class="got">${I('lens')}取得證物：<b>${esc(ev)}</b></p>`:''}<p style="margin:0">${esc(e)}</p><div class="tools"><button class="main" id="bNext" type="button">${btn}</button></div>`;
+  const rn=role()?role().name.replace('江戶川',''):'';
+  const shield=!ok&&cur.saved?`<p class="got">灰原的冷靜分析：這次連擊保住了！</p>`:''; cur.saved=false;
+  fb.innerHTML=`<h4>${ok?(rn?rn+'：':'')+PRAISE[Math.floor(Math.random()*PRAISE.length)]+(gain?` +${gain}`:''):retryMsg}</h4>${shield}${ok&&ev?`<p class="got">${I('lens')}取得證物：<b>${esc(ev)}</b></p>`:''}<p style="margin:0">${esc(e)}</p><div class="tools"><button class="main" id="bNext" type="button">${btn}</button></div>`;
   hud(); save(); return $('bNext');
 }
 function judge(ok){
   cur.answered=true; const q=cur.q, it=cur.it;
   for(const b of document.querySelectorAll('#opts .opt'))b.disabled=true;
   let gain=0;
-  if(ok){ if(!it.retry){ S.combo++; gain=100+Math.min(S.combo-1,10)*10; cur.first++; } else gain=30; S.score+=gain; S.best=Math.max(S.best,S.combo); cur.solved++; cur.queue.shift(); cur.evs.push(q.ev); }
-  else{ S.combo=0; cur.missed.add(q.k+'｜'+q.q.slice(0,30)); cur.queue.shift(); cur.queue.push({i:it.i,retry:true}); }
+  if(ok){ if(!it.retry){ S.combo++; gain=100+Math.min(S.combo-1,10)*(has('heiji')?15:10); cur.first++; } else gain=has('kid')?50:30; S.score+=gain; S.best=Math.max(S.best,S.combo); cur.solved++; cur.queue.shift(); cur.evs.push(q.ev); }
+  else{ if(has('ai')&&!cur.shield){ cur.shield=true; cur.saved=true; } else S.combo=0; cur.missed.add(q.k+'｜'+q.q.slice(0,30)); cur.queue.shift(); cur.queue.push({i:it.i,retry:true}); }
   if(q.t==='o'&&!ok) $('seq').innerHTML+=`<em>正確：${q.items.map(esc).join(' → ')}</em>`;
   const b=fbBox(ok,gain,q.e,cur.queue.length?'繼續調查':'證物到齊，進入推理時間','推理有漏洞！這題稍後會再出現。',ok?q.ev:'');
   b.onclick=next; b.focus({preventScroll:true}); bar();
@@ -554,11 +581,11 @@ function finJudge(ok){
   const st=cur.st; cur.tries++;
   if(ok){
     cur.answered=true; for(const b of document.querySelectorAll('#pCard .opt,#pCard .tile'))b.disabled=true;
-    const gain=cur.tries===1?150:40; if(cur.tries===1){ cur.finFirst++; S.combo++; } S.score+=gain; S.best=Math.max(S.best,S.combo);
+    const gain=cur.tries===1?(has('sera')?170:150):(has('ran')?80:40); if(cur.tries===1){ cur.finFirst++; S.combo++; } S.score+=gain; S.best=Math.max(S.best,S.combo);
     const last=cur.step+1>=cur.c.fin.steps.length;
     const b=fbBox(true,gain,st.e,last?'揭開真相！':'下一步推理'); b.onclick=()=>{ cur.step++; finStep(); }; b.focus({preventScroll:true});
   }else{
-    S.combo=0; if(cur.tries===1) cur.missed.add('推理｜'+st.q.slice(0,30));
+    if(has('ai')&&!cur.shield){ cur.shield=true; } else S.combo=0; if(cur.tries===1) cur.missed.add('推理｜'+st.q.slice(0,30));
     const fb=$('fb'); fb.className='fb on no';
     fb.innerHTML=`<h4>這個推理不成立，再想想看！</h4><p style="margin:0">${cur.tries>=2?'提示：'+esc(st.e):'回頭看看上面的證物，或想想剛剛線索卡的重點。'}</p>`;
     if(st.t==='c'){ for(const b of document.querySelectorAll('#opts .opt.wrong')){ b.classList.remove('wrong'); b.classList.add('gone'); } }
@@ -593,8 +620,8 @@ function summary(){
 }
 function report(){
   tick(); const m=summary();
-  const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}\n結案：${m.done.length}／${CASES.length} 案\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}|${m.done.length}`;
-  $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}</p><h2>結案報告</h2></div><div class="rank">${m.rank}</div></div>
+  const text=`【應用文事件簿・結案報告】\n班級：${S.cls}\n偵探：${S.name}${role()?'（'+role().name+'）':''}\n結案：${m.done.length}／${CASES.length} 案\n分數：${S.score}\n第一次答對率：${m.acc}%（${m.first}／${m.asked}）\n最高連擊：${S.best}\n用時：${fmt(m.t)}\n稱號：${m.rank}\n`+CASES.map(c=>`・${c.title}：${S.done[c.id]?(S.stat[c.id].first+'／'+totalQ(c)):'未結案'}`).join('\n')+(S.wrong.length?`\n需複習：${S.wrong.map(w=>w.m.split('｜')[0]).filter((v,i,a)=>a.indexOf(v)===i).join('、')}`:'')+`\n#YWX|${String(S.cls).replace(/\|/g,' ')}|${S.name.replace(/\|/g,' ')}|${S.score}|${m.acc}|${m.t}|${m.done.length}`;
+  $('rep').innerHTML=`<div class="repHead"><div><p style="margin:0;color:var(--soft)">${esc(S.cls)} 班　偵探 ${esc(S.name)}${role()?'（'+esc(role().name)+'）':''}</p><h2>結案報告</h2></div><div class="rank">${m.rank}</div></div>
    <div class="figs"><div class="fig">分數<b>${S.score}</b></div><div class="fig">第一次答對率<b>${m.acc}%</b></div><div class="fig">結案<b>${m.done.length}／${CASES.length}</b></div><div class="fig">最高連擊<b>${S.best}</b></div><div class="fig">用時<b>${fmt(m.t)}</b></div></div>
    <h3 style="margin-bottom:8px">各案件第一次答對</h3>
    <div class="rows">${CASES.map(c=>{const st=S.stat[c.id];const p=st?Math.round(st.first/totalQ(c)*100):0;return `<div class="row"><span>${I(c.ic)} ${esc(c.title)}</span><span class="b"><i style="width:${p}%"></i></span><span>${st?st.first+'／'+totalQ(c):'—'}</span></div>`}).join('')}</div>
@@ -657,11 +684,14 @@ $('bParse').onclick=()=>{
 };
 $('bRank').onclick=rankView; $('bRankBack').onclick=board;
 
-$('fSign').addEventListener('submit',e=>{ e.preventDefault(); const n=$('iName').value.trim(), c=$('iCls').value.trim(); if(!n||!c)return; S.name=n.slice(0,16); S.cls=c.slice(0,6); if(!S.start)S.start=Date.now(); save(); board(); });
+let pickRole='';
+function drawRoles(){ $('roles').innerHTML=ROLES.map(r=>`<button class="role" type="button" role="radio" aria-checked="${pickRole===r.id}" data-r="${r.id}"><span class="rf" style="background:${r.col}">${r.face}</span><span><b>${esc(r.name)}</b><small>技能「${esc(r.skill)}」：${esc(r.desc)}</small></span></button>`).join('');
+  for(const b of document.querySelectorAll('.role'))b.onclick=()=>{ pickRole=b.dataset.r; $('roleMsg').textContent=''; drawRoles(); }; }
+$('fSign').addEventListener('submit',e=>{ e.preventDefault(); const n=$('iName').value.trim(), c=$('iCls').value.trim(); if(!n||!c)return; if(!pickRole){ $('roleMsg').textContent='請先選擇一位偵探！'; return } S.role=pickRole; S.name=n.slice(0,16); S.cls=c.slice(0,6); if(!S.start)S.start=Date.now(); save(); board(); });
 $('bReport').onclick=report;
-$('bReset').onclick=()=>{ if($('bReset').dataset.sure!=='1'){ $('bReset').dataset.sure='1'; $('bReset').textContent='再按一次確定清除'; return } try{localStorage.removeItem(KEY)}catch(e){} S=blank(); $('bReset').dataset.sure=''; $('bReset').textContent='重新開始（清除紀錄）'; hud(); tick(); show('vStart'); };
+$('bReset').onclick=()=>{ if($('bReset').dataset.sure!=='1'){ $('bReset').dataset.sure='1'; $('bReset').textContent='再按一次確定清除'; return } try{localStorage.removeItem(KEY)}catch(e){} S=blank(); pickRole=''; drawRoles(); $('bReset').dataset.sure=''; $('bReset').textContent='重新開始（清除紀錄）'; hud(); tick(); show('vStart'); };
 
-function start(d){ load(d); hud(); tick(); if(S.name){ $('iName').value=S.name; $('iCls').value=S.cls||''; board(); } }
+function start(d){ load(d); pickRole=S.role||''; drawRoles(); hud(); tick(); if(S.name&&S.role){ $('iName').value=S.name; $('iCls').value=S.cls||''; board(); } else if(S.name){ $('iName').value=S.name; $('iCls').value=S.cls||''; } }
 start({});
 }
 </script>
