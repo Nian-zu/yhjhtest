@@ -646,7 +646,7 @@ function submitScore(m){
   if(!S.rid){ S.rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); save(); }
   const q=new URLSearchParams({act:'save',rid:S.rid,cls:S.cls,name:S.name,score:S.score,acc:m.acc,t:m.t,done:m.done.length});
   setSave('正在存檔到排行榜……',true);
-  jsonp(GAS_URL+'?'+q.toString(),d=>{ if(d&&d.ok){ S.saved=m.done.length; save(); setSave('✓ 成績已存進排行榜',true); } else setSave('存檔失敗，請按「再存一次」。',false); },
+  getJSON(GAS_URL+'?'+q.toString(),d=>{ if(d&&d.ok){ S.saved=m.done.length; save(); setSave('✓ 成績已存進排行榜',true); } else setSave('存檔失敗，請按「再存一次」。',false); },
     ()=>setSave('存檔失敗：連不上排行榜。請按「再存一次」，若仍失敗請告訴老師。',false));
 }
 function jsonp(url,ok,fail){
@@ -654,8 +654,19 @@ function jsonp(url,ok,fail){
   const end=()=>{ done=true; try{delete window[cb]}catch(e){window[cb]=undefined} sc.remove(); };
   window[cb]=d=>{ if(done)return; end(); ok(d); };
   sc.onerror=()=>{ if(done)return; end(); fail(); };
-  setTimeout(()=>{ if(!done){ end(); fail(); } },10000);
+  setTimeout(()=>{ if(!done){ end(); fail(); } },20000);
   sc.src=url+(url.includes('?')?'&':'?')+'callback='+cb; document.body.appendChild(sc);
+}
+function getJSON(url,ok,fail){
+  // 先用不帶 Google 登入資訊的 fetch（避免多帳號登入時被導到錯誤頁），失敗再用 JSONP
+  let done=false; const to=setTimeout(()=>{ if(!done){ done=true; jsonp(url,ok,fail); } },15000);
+  try{
+    fetch(url,{credentials:'omit',cache:'no-store',redirect:'follow'}).then(r=>r.text()).then(t=>{
+      if(done)return; done=true; clearTimeout(to);
+      let d=null; try{ d=JSON.parse(t); }catch(e){}
+      if(d) ok(d); else jsonp(url,ok,fail);
+    }).catch(()=>{ if(done)return; done=true; clearTimeout(to); jsonp(url,ok,fail); });
+  }catch(e){ done=true; clearTimeout(to); jsonp(url,ok,fail); }
 }
 function lbRows(list,me){
   return '<thead><tr><th>名次</th><th>班級</th><th>偵探</th><th class="n">結案</th><th class="n">分數</th><th class="n">答對率</th><th class="n">用時</th></tr></thead><tbody>'+
@@ -668,11 +679,11 @@ function rankView(){
   if(!GAS_URL){ $('lbState').textContent='排行榜還沒連上試算表。請稍後再試，或把結案報告複製給老師。'; return; }
   $('lbState').textContent='正在讀取排行榜……';
   const cls=lbScope==='mine'?(S.cls||''):'';
-  jsonp(GAS_URL+'?cls='+encodeURIComponent(cls),d=>{
+  getJSON(GAS_URL+'?cls='+encodeURIComponent(cls)+'&_='+Date.now(),d=>{
     const list=sortLB((Array.isArray(d&&d.rows)?d.rows:[]).map(v=>({id:String(v.rid||''),cls:String(v.cls||''),name:String(v.name||'無名偵探'),score:+v.score||0,acc:+v.acc||0,t:+v.t||0,done:+v.done||0}))).slice(0,50);
     $('lbState').textContent=list.length?`${cls?cls+' 班':'全部班級'}共 ${list.length} 位偵探上榜（每結案一件就會更新）。分數相同時，比答對率，再比用時。`:'還沒有人結案。成為第一位登上排行榜的偵探吧！';
     $('lb').innerHTML=list.length?lbRows(list,S.rid):'';
-  },()=>{ $('lbState').textContent='排行榜讀取失敗。請按「重新整理」再試一次；若一直失敗，請老師確認 Apps Script 的存取權限是「所有人」。'; });
+  },()=>{ $('lbState').textContent='排行榜讀取失敗，請按「重新整理」再試一次。'; });
 }
 $('fMine').onclick=()=>{ lbScope='mine'; rankView(); };
 $('fAll').onclick=()=>{ lbScope='all'; rankView(); };
